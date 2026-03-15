@@ -6,5 +6,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
+#include "LTexture.h"
+#include "FunCpption.h"
 // TODO: W tym miejscu przywołaj dodatkowe nagłówki wymagane przez program.

@@ -3,10 +3,41 @@
 #
 
 # Dodaj źródło do pliku wykonywalnego tego projektu.
-add_executable (DesPix "DesPix.cpp" "DesPix.h")
+add_executable (DesPix "DesPix.cpp" "DesPix.h" "LTexture.cpp" "LTexture.h" "FunCpption.cpp" "FunCpption.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET DesPix PROPERTY CXX_STANDARD 20)
+  set_property(TARGET DesPix PROPERTY CXX_STANDARD 23)
 endif()
 
 # TODO: Dodaj testy i zainstaluj elementy docelowe w razie potrzeby.
+
+
+#################################################
+
+set(SDL3_SDK_PATH "${CMAKE_SOURCE_DIR}/sdk/SDL3")
+set(SDL3_IMAGE_SDK_PATH "${CMAKE_SOURCE_DIR}/sdk/SDL3_image")
+
+find_library(SDL3_LIB 
+             NAMES SDL3 
+             PATHS "${SDL3_SDK_PATH}/lib/x64"
+             NO_DEFAULT_PATH)
+find_library(SDL3_IMAGE_LIB NAMES SDL3_image PATHS "${SDL3_IMAGE_SDK_PATH}/lib/x64" NO_DEFAULT_PATH)
+
+target_include_directories(DesPix PRIVATE 
+    "${SDL3_SDK_PATH}/include"
+    "${SDL3_IMAGE_SDK_PATH}/include"
+)
+
+target_link_libraries(DesPix PRIVATE 
+    ${SDL3_LIB}
+    ${SDL3_IMAGE_LIB}
+)
+
+add_custom_command(TARGET DesPix POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${SDL3_SDK_PATH}/lib/x64/SDL3.dll"
+    "$<TARGET_FILE_DIR:DesPix>"
+    "${SDL3_IMAGE_SDK_PATH}/lib/x64/SDL3_image.dll"
+    "$<TARGET_FILE_DIR:DesPix>"
+
+)
