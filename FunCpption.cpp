@@ -195,18 +195,19 @@ using namespace std;
 			}
 			//TO DO: napisac dla funckji obliczanie wartosci
 			else if (t.typ == TypTokenu::FUNKCJA) {
-				double b = stos.back();
-				stos.pop_back();  // druga myszula
 				double a = stos.back();
 				stos.pop_back();  // pierwsza liczunia
 
-				switch (t.rodzaj) {
-				case OperatorDzialania::DODAWANIE:    stos.push_back(a + b); break;
+
+				/*
+				switch (t.nazwa) {
+				case "OperatorDzialania::DODAWA":    stos.push_back(a + b); break;
 				case OperatorDzialania::ODEJMOWANIE:  stos.push_back(a - b); break;
 				case OperatorDzialania::MNOZENIE:     stos.push_back(a * b); break;
 				case OperatorDzialania::DZIELENIE:    stos.push_back(a / b); break;
 				case OperatorDzialania::POTEGOWANIE:  stos.push_back(pow(a, b)); break;
 				}
+				*/
 			}
 
 		}

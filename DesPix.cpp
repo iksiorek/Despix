@@ -40,8 +40,8 @@ struct SDL_manager {
 };
 
 bool InitProgram(SDL_manager& manager) {
-	manager.logicheight = 360;
-	manager.logicwidth = 640;
+	manager.logicheight = 720;
+	manager.logicwidth = 1280;
 	manager.width = 1280;
 	manager.height = 720;
 	if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie zjebalo
@@ -71,23 +71,43 @@ void ProgramEnder(SDL_manager& m) {
 }
 bool LoopProgram(SDL_manager& manager) {
 	bool run = true;
-	SDL_SetRenderDrawColor(manager.renderer, 203, 223, 230, 255);
+
+	// tlumaczenie po ludzku: pierw ustawiamy KOLOR na caly obraz na ktorym ma byc ZAMALOWANE nastepnie ustawiamy render w tym wypadku caly ekran 
+	// nastepnie czyscimy render w koncu wiem co ta funkcja robi usuwa tak naprawde wskaznik do rozmiaru pola z ktorego korzystamy
+	// dzieki czemu jestesmy w stanie temu wskaznikowi np dzieki funkcji renderfillRect wpisac nową wartosc rendera czyli rozmiar
+	// przez co tworzymy np prostokat na ekranie :), ps. to bedzie W CHUJ problematyczne przy nakladaniu sie warstw. to do: sprawdzic jak to mozna robic inaczej.
+	// tak i nie to trcohe inaczej dziala.
+
+	SDL_FRect rect;
+	rect = {.x=20,.y=20,.w=100,.h=200 };
+	double iteration = 0;
 	while (run) {
 		SDL_Event event = { 0 };
+
+
 		// sprawdzenie zdarzenia czy uzyszkodnik kliknal zamknij okno
 		while (SDL_PollEvent(&event)) {
 			switch (event.type) {
 			case SDL_EVENT_QUIT:
 				run = false;
 				break;
+			case SDL_EVENT_WINDOW_RESIZED:
+				manager.width = event.window.data1;
+				manager.height = event.window.data2;
+				break;
 			}
+
 		}
+		rect.w += iteration;
+		SDL_SetRenderDrawColor(manager.renderer, 203, 223, 230, 255);
 		SDL_RenderClear(manager.renderer);
-		SDL_RenderPresent(manager.renderer);
+
+		SDL_SetRenderDrawColor(manager.renderer, 0, 0, 255, SDL_ALPHA_OPAQUE);
+		SDL_RenderFillRect(manager.renderer, &rect); /// to jest tak naprawde przypisanie "rozmiaru" renderowi niz 
+		SDL_RenderPresent(manager.renderer); // czaje jesli cos wyrzuce na render to tak jabmy ze stosu wypierdalal i nie mam dostepu do poprzednich rzeczy i "nadpisuje" stare
+		// efekt/wniosek renderpresent NA KOŃCU
+		iteration = iteration + 0.000001;
 	}
-
-
-
 
 	return 1;
 }
