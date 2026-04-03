@@ -17,6 +17,47 @@ LTexture::~LTexture()
     //Clean up texture
     destroy();
 }
+// JAK TO ZADZIALA TO MNIE POJEBIE ARMIA JP TO JEST POLONIA POLONIA KLUP.
+bool LTexture::PrzyciskTexture( int w, int h, const char* buttonName, SDL_Color kolor) {
+    mTexture = SDL_CreateTexture(gRenderer,
+        SDL_PIXELFORMAT_RGBA8888,
+        SDL_TEXTUREACCESS_TARGET,
+        w, h);
+    mWidth = w;
+    mHeight = h;
+    SDL_SetRenderTarget(gRenderer, mTexture);
+    //SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, kolor.a);
+    SDL_FRect rect;
+    SDL_SetRenderDrawColor(gRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  //co ja robie tu ?
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = w;
+    rect.h = h;
+    SDL_RenderFillRect(gRenderer, &rect);
+    SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
+    rect.x = rect.x + 5;
+    rect.y = rect.y + 5;
+    rect.w = w - 10;
+    rect.h = h - 10;
+    SDL_RenderFillRect(gRenderer, &rect); // DZIALA HAHAHHAHAHA 4 GDZINY XDDDD.
+    TTF_Init();
+    TTF_Font* font = TTF_OpenFont("E:/Repozytorium/DesPix/assets/fonts/ARIALBD.TTF", 20);
+    if (!font) {
+        SDL_Log("Niezaladowano Czcionki !!");
+        return 0;
+    }
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, buttonName,0, SDL_Color(255,255,255,255));
+    SDL_FRect TextPosition{ .x = static_cast<float>((rect.w/2 + rect.x) - (TextSurface->w/2)),.y = static_cast<float>((rect.h/2 + rect.y) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
+
+    SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
+    SDL_DestroySurface(TextSurface);
+    TTF_Quit();
+    SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
+
+    SDL_SetRenderTarget(gRenderer, nullptr);  
+    return 1;
+}
+
 
 bool LTexture::loadFromFile(std::string path)
 {

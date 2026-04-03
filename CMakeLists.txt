@@ -16,21 +16,25 @@ endif()
 
 set(SDL3_SDK_PATH "${CMAKE_SOURCE_DIR}/sdk/SDL3")
 set(SDL3_IMAGE_SDK_PATH "${CMAKE_SOURCE_DIR}/sdk/SDL3_image")
+set(SDL3_TTF_SDK_PATH "${CMAKE_SOURCE_DIR}/sdk/SDL3_ttf")
 
 find_library(SDL3_LIB 
              NAMES SDL3 
              PATHS "${SDL3_SDK_PATH}/lib/x64"
              NO_DEFAULT_PATH)
 find_library(SDL3_IMAGE_LIB NAMES SDL3_image PATHS "${SDL3_IMAGE_SDK_PATH}/lib/x64" NO_DEFAULT_PATH)
+find_library(SDL3_TTF_LIB NAMES SDL3_ttf PATHS "${SDL3_TTF_SDK_PATH}/lib/x64" NO_DEFAULT_PATH)
 
 target_include_directories(DesPix PRIVATE 
     "${SDL3_SDK_PATH}/include"
     "${SDL3_IMAGE_SDK_PATH}/include"
+    "${SDL3_TTF_SDK_PATH}/include"
 )
 
 target_link_libraries(DesPix PRIVATE 
     ${SDL3_LIB}
     ${SDL3_IMAGE_LIB}
+    ${SDL3_TTF_LIB}
 )
 
 add_custom_command(TARGET DesPix POST_BUILD
@@ -38,6 +42,8 @@ add_custom_command(TARGET DesPix POST_BUILD
     "${SDL3_SDK_PATH}/lib/x64/SDL3.dll"
     "$<TARGET_FILE_DIR:DesPix>"
     "${SDL3_IMAGE_SDK_PATH}/lib/x64/SDL3_image.dll"
+    "$<TARGET_FILE_DIR:DesPix>"
+    "${SDL3_TTF_SDK_PATH}/lib/x64/SDL3_ttf.dll"
     "$<TARGET_FILE_DIR:DesPix>"
 
 )

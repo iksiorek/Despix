@@ -3,7 +3,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <string>
-
+#include <SDL3_ttf/SDL_ttf.h>
 
 class LTexture
 {
@@ -16,7 +16,7 @@ public:
 
     //Loads texture from disk
     bool loadFromFile(std::string path);
-
+    bool PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor);
     //Cleans up texture
     void destroy();
 
