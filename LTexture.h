@@ -17,6 +17,8 @@ public:
     //Loads texture from disk
     bool loadFromFile(std::string path);
     bool PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor);
+    void SetButtonText(const char* txt);
+    //bool TextInputTexture(int w, int h, SDL_Color kolor);
     //Cleans up texture
     void destroy();
 
@@ -36,5 +38,6 @@ private:
     //Texture dimensions
     int mWidth;
     int mHeight;
+    const char* buttonText;
 };
 

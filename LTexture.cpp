@@ -6,7 +6,8 @@ LTexture::LTexture(SDL_Renderer* r) :
     mTexture{ nullptr },
     gRenderer{ r },
     mWidth{ 0 },
-    mHeight{ 0 }
+    mHeight{ 0 },
+    buttonText{ "" }
 {
 
 }
@@ -18,13 +19,18 @@ LTexture::~LTexture()
     destroy();
 }
 // JAK TO ZADZIALA TO MNIE POJEBIE ARMIA JP TO JEST POLONIA POLONIA KLUP.
-bool LTexture::PrzyciskTexture( int w, int h, const char* buttonName, SDL_Color kolor) {
+
+
+
+
+bool LTexture::PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor) {
     mTexture = SDL_CreateTexture(gRenderer,
         SDL_PIXELFORMAT_RGBA8888,
         SDL_TEXTUREACCESS_TARGET,
         w, h);
     mWidth = w;
     mHeight = h;
+    buttonText = buttonName;
     SDL_SetRenderTarget(gRenderer, mTexture);
     //SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, kolor.a);
     SDL_FRect rect;
@@ -46,17 +52,31 @@ bool LTexture::PrzyciskTexture( int w, int h, const char* buttonName, SDL_Color 
         SDL_Log("Niezaladowano Czcionki !!");
         return 0;
     }
-    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, buttonName,0, SDL_Color(255,255,255,255));
-    SDL_FRect TextPosition{ .x = static_cast<float>((rect.w/2 + rect.x) - (TextSurface->w/2)),.y = static_cast<float>((rect.h/2 + rect.y) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, buttonText, 0, SDL_Color(255, 255, 255, 255));
+    SDL_FRect TextPosition{ .x = static_cast<float>((rect.w / 2 + rect.x) - (TextSurface->w / 2)),.y = static_cast<float>((rect.h / 2 + rect.y) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
 
     SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
     SDL_DestroySurface(TextSurface);
     TTF_Quit();
     SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
+    SDL_DestroyTexture(TextTexture); // maly wyciek hihi
 
-    SDL_SetRenderTarget(gRenderer, nullptr);  
+    SDL_SetRenderTarget(gRenderer, nullptr);
     return 1;
 }
+
+void LTexture::SetButtonText(const char* txt) {
+    buttonText = txt;
+}
+
+
+
+
+
+
+
+
+
 
 
 bool LTexture::loadFromFile(std::string path)
