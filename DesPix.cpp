@@ -3,6 +3,77 @@
 
 #include "DesPix.h"
 
+class ObjectRender;  // forward declaration
+
+class GameWindow {
+private:
+	bool dziala = true;
+	std::vector<ObjectRender*> listaobiektow;
+
+	void renderWindow();  // tylko deklaracja!
+	void eventLoop();     // tylko deklaracja!
+
+public:
+	SDL_Renderer* renderer = nullptr;
+	SDL_Window* window = nullptr;
+
+	void DodajDolisty(ObjectRender* obiekt) {
+		listaobiektow.push_back(obiekt);
+	}
+	void Run();
+	virtual ~GameWindow() {}
+};
+
+
+
+class ObjectRender {
+protected:
+	GameWindow& window;
+public:
+	virtual void rysuj() = 0;
+	virtual void handleEvent(SDL_Event& ev) = 0;
+	virtual ~ObjectRender() {}
+	ObjectRender(GameWindow& w) : window(w) {
+		window.DodajDolisty(this);
+	}
+};
+
+
+void GameWindow::renderWindow() {
+	for (auto& obj : listaobiektow) {
+		obj->rysuj();  // 
+	}
+}
+
+void GameWindow::eventLoop() {
+	SDL_Event event;
+	while (SDL_PollEvent(&event)) {
+		if (event.type == SDL_EVENT_QUIT) dziala = false;
+		for (auto& obj : listaobiektow) {
+			obj->handleEvent(event);  // 
+		}
+	}
+}
+// cyrk w chuj ale forward implementation jest OP
+void GameWindow::Run() {
+	while (dziala) {
+		eventLoop();
+		renderWindow();
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct MouseGlobal {
 	double x;
 	double y;
