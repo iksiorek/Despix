@@ -3,39 +3,109 @@
 
 #include "DesPix.h"
 
-class ObjectRender;  // forward declaration
+class ObjectRender;  // deklaracja "do przodu"
 
 class GameWindow {
 private:
 	bool dziala = true;
 	std::vector<ObjectRender*> listaobiektow;
+	struct Window {
+		int logicwidth = 0;
+		int logicheight = 0;
+		int width = 0;
+		int height = 0;
+		std::string namewindow = " ";
 
-	void renderWindow();  // tylko deklaracja!
-	void eventLoop();     // tylko deklaracja!
+	};
+	Window WindowObject;
+
+
+	void renderWindow();  
+	void eventLoop();     
 
 public:
+
 	SDL_Renderer* renderer = nullptr;
 	SDL_Window* window = nullptr;
+	GameWindow(int w=0, int h=0, std::string name=" ") {
+		WindowObject.width = w;
+		WindowObject.height = h;
+		WindowObject.namewindow = name;
 
-	void DodajDolisty(ObjectRender* obiekt) {
+	}
+	int InitWindow() {
+		if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie zjebalo
+			SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
+			return SDL_APP_FAILURE;
+		}
+		else {
+			return SDL_APP_CONTINUE;
+		}
+		if (!SDL_CreateWindowAndRenderer(WindowObject.namewindow.c_str(), WindowObject.width, WindowObject.height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
+			SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
+			return SDL_APP_FAILURE;
+		}
+		else {
+			return SDL_APP_CONTINUE;
+		}
+	}
+	void SetLogicWindowSize(int &w, int &h) {
+		WindowObject.logicheight = h;
+		WindowObject.logicwidth = w;
+	}
+	int InitLogicWindowSize() {
+		if (!SDL_SetRenderLogicalPresentation(renderer, WindowObject.logicwidth, WindowObject.logicheight, SDL_LOGICAL_PRESENTATION_STRETCH)) {
+			SDL_Log("Logical presentation error: %s", SDL_GetError());
+			return SDL_APP_FAILURE;
+		}
+		else {
+			return SDL_APP_CONTINUE;
+		}
+	}
+	void SetLogicAspectRatio(float &lowAspect1, float &lowAspect2, float &maxAspect1, float &maxAspect2) {
+		SDL_SetWindowAspectRatio(window, lowAspect1 / lowAspect2, maxAspect1 / maxAspect2);
+	}
+	std::string GetNameWindow() {
+		return WindowObject.namewindow;
+	}
+	// zwraca wskaznik do listy ktora przechowuje LogicWidth na 0, LogicHeight na 1;
+	int* GetLogicSize() {
+		int lista[2] = { WindowObject.logicwidth,WindowObject.logicheight };
+		return lista;
+	}
+
+	void AddtoList(ObjectRender* obiekt) {
 		listaobiektow.push_back(obiekt);
 	}
 	void Run();
-	virtual ~GameWindow() {}
+
+	virtual ~GameWindow() {
+
+		TTF_Quit();
+		SDL_DestroyRenderer(renderer);
+		SDL_DestroyWindow(window);
+		SDL_Quit();
+
+	}
 };
-
-
-
 class ObjectRender {
 protected:
-	GameWindow& window;
+	GameWindow* window = nullptr;
+	float xPos=0;
+	float yPos=0;
+	float sizeWidth=0;
+	float sizeHeight=0;
 public:
 	virtual void rysuj() = 0;
 	virtual void handleEvent(SDL_Event& ev) = 0;
-	virtual ~ObjectRender() {}
-	ObjectRender(GameWindow& w) : window(w) {
-		window.DodajDolisty(this);
+	virtual ~ObjectRender() {};
+	ObjectRender() :window(nullptr) {
+	
+	};
+	ObjectRender(GameWindow& w) : window(&w) {
+		window->AddtoList(this);
 	}
+
 };
 
 
@@ -49,6 +119,11 @@ void GameWindow::eventLoop() {
 	SDL_Event event;
 	while (SDL_PollEvent(&event)) {
 		if (event.type == SDL_EVENT_QUIT) dziala = false;
+		if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+			WindowObject.width = event.window.data1;
+			WindowObject.height = event.window.data2;
+		}
+			
 		for (auto& obj : listaobiektow) {
 			obj->handleEvent(event);  // 
 		}
@@ -62,7 +137,28 @@ void GameWindow::Run() {
 	}
 }
 
+class Przycisk : public ObjectRender {
+private:
+	
+public:
+	 void rysuj() {
 
+	}
+	 void handleEvent(SDL_Event& ev) {
+
+	 }
+	 Przycisk(GameWindow& win,float &w,float &h, float &xpos, float &ypos,SDL_Color &buttonColor, SDL_Color &borderColor, int& borderWidth) {
+		 xPos = xpos;
+		 yPos = ypos;
+		 sizeWidth = w;
+		 sizeHeight = h;
+		 window = &win;
+		 window->AddtoList(this);
+	 }
+	 ~Przycisk(){
+
+	}
+};
 
 
 

@@ -21,7 +21,12 @@ LTexture::~LTexture()
 // JAK TO ZADZIALA TO MNIE POJEBIE ARMIA JP TO JEST POLONIA POLONIA KLUP.
 
 
+int RectangleToTexture() {
 
+}
+int SetTextTexture(){
+
+}
 
 bool LTexture::PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor) {
     mTexture = SDL_CreateTexture(gRenderer,

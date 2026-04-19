@@ -18,6 +18,10 @@ public:
     bool loadFromFile(std::string path);
     bool PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor);
     void SetButtonText(const char* txt);
+    //to sa potrzebne wszystkie funkcje by zrobic  kazdy element xD.
+    int RectangleToTexture();
+    int SetTextTexture();
+
     //bool TextInputTexture(int w, int h, SDL_Color kolor);
     //Cleans up texture
     void destroy();
