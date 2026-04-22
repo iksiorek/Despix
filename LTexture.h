@@ -10,7 +10,7 @@ class LTexture
 public:
     //Initializes texture variables
     LTexture(SDL_Renderer*);
-
+    LTexture();
     //Cleans up texture variables
     ~LTexture();
 
@@ -19,7 +19,11 @@ public:
     bool PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor);
     void SetButtonText(const char* txt);
     //to sa potrzebne wszystkie funkcje by zrobic  kazdy element xD.
-    int RectangleToTexture();
+
+
+    int RectangleToTexture(int w, int h, SDL_Color kolor);
+    LTexture* CompressTexture(LTexture* l, int w, int h);
+    void SetRender(SDL_Renderer* r);
     int SetTextTexture();
 
     //bool TextInputTexture(int w, int h, SDL_Color kolor);

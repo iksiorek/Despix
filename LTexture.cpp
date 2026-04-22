@@ -12,6 +12,7 @@ LTexture::LTexture(SDL_Renderer* r) :
 
 }
 // ussless juz zrobilem automat :sunglasses:
+//TO DO: napisac zarzadzanie teksutrami od 0 aktualnie nie ma sensu w projekcie
 
 LTexture::~LTexture()
 {
@@ -20,14 +21,39 @@ LTexture::~LTexture()
 }
 // JAK TO ZADZIALA TO MNIE POJEBIE ARMIA JP TO JEST POLONIA POLONIA KLUP.
 
-
-int RectangleToTexture() {
+void LTexture::SetRender(SDL_Renderer *r) {
+    gRenderer = r;
+}
+int LTexture::RectangleToTexture(int w,int h, SDL_Color kolor) {
+    mTexture = SDL_CreateTexture(gRenderer,
+        SDL_PIXELFORMAT_RGBA8888,
+        SDL_TEXTUREACCESS_TARGET,
+        w, h);
+    mWidth = w;
+    mHeight = h;
+    SDL_SetRenderTarget(gRenderer, mTexture);
+    SDL_FRect rect;
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = w;
+    rect.h = h;
+    SDL_RenderFillRect(gRenderer, &rect);
+    SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
+    SDL_SetRenderTarget(gRenderer, nullptr);
+}
+int LTexture::SetTextTexture(){
 
 }
-int SetTextTexture(){
+LTexture* LTexture::CompressTexture(LTexture* l, int w, int h) {
+    mTexture = SDL_CreateTexture(gRenderer,
+        SDL_PIXELFORMAT_RGBA8888,
+        SDL_TEXTUREACCESS_TARGET,
+        w, h);
 
+
+
+    SDL_SetRenderTarget(gRenderer, nullptr);
 }
-
 bool LTexture::PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor) {
     mTexture = SDL_CreateTexture(gRenderer,
         SDL_PIXELFORMAT_RGBA8888,

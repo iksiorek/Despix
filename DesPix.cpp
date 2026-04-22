@@ -33,6 +33,9 @@ public:
 		WindowObject.namewindow = name;
 
 	}
+	int SetBackground(SDL_Color c) {
+
+	}
 	int InitWindow() {
 		if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie zjebalo
 			SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
@@ -90,6 +93,7 @@ public:
 };
 class ObjectRender {
 protected:
+	std::vector<LTexture> TextureList;
 	GameWindow* window = nullptr;
 	float xPos=0;
 	float yPos=0;
@@ -110,9 +114,13 @@ public:
 
 
 void GameWindow::renderWindow() {
+	// dodac render i czyszczenie po klatce
+	//SDL_SetRenderDrawColor(manager.renderer, 203, 223, 230, 255); // ustawienie kolorku tla
+	SDL_RenderClear(renderer); // wyczyszczenie tla koloru
 	for (auto& obj : listaobiektow) {
 		obj->rysuj();  // 
 	}
+	SDL_RenderPresent(renderer); //renderowanie klatki
 }
 
 void GameWindow::eventLoop() {
@@ -147,13 +155,26 @@ public:
 	 void handleEvent(SDL_Event& ev) {
 
 	 }
-	 Przycisk(GameWindow& win,float &w,float &h, float &xpos, float &ypos,SDL_Color &buttonColor, SDL_Color &borderColor, int& borderWidth) {
+	 // zdefiniowanie listy tektur rozmariu i przycisku
+	 // "spakowac" tekstury do jednej na kazdy stan przycisku
+	 Przycisk(GameWindow& win,float &w,float &h, float &xpos, float &ypos,SDL_Color &buttonColor, SDL_Color &borderColor, int& borderWidth): ObjectRender(win) {
+		 LTexture* BaseBackgroudTexture;
 		 xPos = xpos;
 		 yPos = ypos;
 		 sizeWidth = w;
 		 sizeHeight = h;
-		 window = &win;
-		 window->AddtoList(this);
+
+		 LTexture* backgroundColor = new LTexture(window->renderer);
+		 backgroundColor->RectangleToTexture(w,h, borderColor);
+
+		 LTexture* ButtonC = new LTexture(window->renderer);
+		 ButtonC->RectangleToTexture(w-borderWidth, h-borderWidth, buttonColor);
+
+		 
+		 
+		 
+		 
+		 TextureList.push_back(*backgroundColor);
 	 }
 	 ~Przycisk(){
 
@@ -488,7 +509,7 @@ bool LoopProgram(SDL_manager& manager) {
 		RysujWykres(manager.renderer, funkcja, vp);
 		RenderButtonTexture(manager, "przycisk", "DODAJ", 300, 100, 300, 300, SDL_Color(255, 0, 0), SDL_Color(0, 255, 0));
 		RenderTextInput(manager, tekst1, 100, 100);
-		SDL_RenderPresent(manager.renderer); // czaje jesli cos wyrzuce na render to tak jabmy ze stosu wypierdalal i nie mam dostepu do poprzednich rzeczy i "nadpisuje" stare
+		 // czaje jesli cos wyrzuce na render to tak jabmy ze stosu wypierdalal i nie mam dostepu do poprzednich rzeczy i "nadpisuje" stare
 		// efekt/wniosek renderpresent NA KOŃCU
 		// DODac resetowanie klawiszy wszystkiego na po renderze.
 
