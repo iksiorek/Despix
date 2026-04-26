@@ -10,21 +10,26 @@ class LTexture
 public:
     //Initializes texture variables
     LTexture(SDL_Renderer*);
-    LTexture();
     //Cleans up texture variables
     ~LTexture();
+    LTexture(LTexture&& other) noexcept;
+    LTexture(const LTexture&) = delete;             // konstruktor kopiuj¹cy – zabroniony
+    LTexture& operator=(const LTexture&) = delete;  // operator przypisania – zabroniony
+
+
 
     //Loads texture from disk
     bool loadFromFile(std::string path);
-    bool PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor);
+
+    int RectangleToTexture(int w, int h, SDL_Color kolor);
     void SetButtonText(const char* txt);
+    void CreateTexture(int w, int h);
     //to sa potrzebne wszystkie funkcje by zrobic  kazdy element xD.
 
 
-    int RectangleToTexture(int w, int h, SDL_Color kolor);
-    LTexture* CompressTexture(LTexture* l, int w, int h);
     void SetRender(SDL_Renderer* r);
-    int SetTextTexture();
+    int SetTexttoTexture();
+    void CreateFillRectangleToTexture(int w, int h, SDL_Color, int xpos, int ypos);
 
     //bool TextInputTexture(int w, int h, SDL_Color kolor);
     //Cleans up texture

@@ -1,4 +1,4 @@
-#include "LTexture.h"
+﻿#include "LTexture.h"
 
 
 LTexture::LTexture(SDL_Renderer* r) :
@@ -7,7 +7,7 @@ LTexture::LTexture(SDL_Renderer* r) :
     gRenderer{ r },
     mWidth{ 0 },
     mHeight{ 0 },
-    buttonText{ "" }
+    buttonText{ " " }
 {
 
 }
@@ -37,78 +37,47 @@ int LTexture::RectangleToTexture(int w,int h, SDL_Color kolor) {
     rect.y = 0;
     rect.w = w;
     rect.h = h;
-    SDL_RenderFillRect(gRenderer, &rect);
     SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
+    SDL_RenderFillRect(gRenderer, &rect);
     SDL_SetRenderTarget(gRenderer, nullptr);
+    return 0;
 }
-int LTexture::SetTextTexture(){
-
-}
-LTexture* LTexture::CompressTexture(LTexture* l, int w, int h) {
-    mTexture = SDL_CreateTexture(gRenderer,
+//tworze pustą teksturę o konkrektnych wymiarach i przelaczam na nia render wsm to chyba dam na inicjalizatora potem
+void LTexture::CreateTexture(int w,int h) {
+        mWidth = w;
+        mHeight = h;
+        mTexture = SDL_CreateTexture(gRenderer,
         SDL_PIXELFORMAT_RGBA8888,
         SDL_TEXTUREACCESS_TARGET,
         w, h);
-
-
-
-    SDL_SetRenderTarget(gRenderer, nullptr);
+        SDL_SetTextureBlendMode(mTexture, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderTarget(gRenderer, mTexture);
+        SDL_SetRenderDrawColor(gRenderer, 255, 255,255, 255);
+        SDL_RenderClear(gRenderer);
+        SDL_SetRenderTarget(gRenderer, nullptr);
+        //tworze i czyszcze nowo stworzona teksture
 }
-bool LTexture::PrzyciskTexture(int w, int h, const char* buttonName, SDL_Color kolor) {
-    mTexture = SDL_CreateTexture(gRenderer,
-        SDL_PIXELFORMAT_RGBA8888,
-        SDL_TEXTUREACCESS_TARGET,
-        w, h);
-    mWidth = w;
-    mHeight = h;
-    buttonText = buttonName;
+void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,int xpos, int ypos) {
     SDL_SetRenderTarget(gRenderer, mTexture);
-    //SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, kolor.a);
     SDL_FRect rect;
-    SDL_SetRenderDrawColor(gRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  //co ja robie tu ?
-    rect.x = 0;
-    rect.y = 0;
+    rect.x = xpos;
+    rect.y = ypos;
     rect.w = w;
     rect.h = h;
-    SDL_RenderFillRect(gRenderer, &rect);
     SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
-    rect.x = rect.x + 5;
-    rect.y = rect.y + 5;
-    rect.w = w - 10;
-    rect.h = h - 10;
-    SDL_RenderFillRect(gRenderer, &rect); // DZIALA HAHAHHAHAHA 4 GDZINY XDDDD.
-    TTF_Init();
-    TTF_Font* font = TTF_OpenFont("E:/Repozytorium/DesPix/assets/fonts/ARIALBD.TTF", 20);
-    if (!font) {
-        SDL_Log("Niezaladowano Czcionki !!");
-        return 0;
-    }
-    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, buttonText, 0, SDL_Color(255, 255, 255, 255));
-    SDL_FRect TextPosition{ .x = static_cast<float>((rect.w / 2 + rect.x) - (TextSurface->w / 2)),.y = static_cast<float>((rect.h / 2 + rect.y) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
-
-    SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
-    SDL_DestroySurface(TextSurface);
-    TTF_Quit();
-    SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
-    SDL_DestroyTexture(TextTexture); // maly wyciek hihi
-
+    SDL_RenderFillRect(gRenderer, &rect);
     SDL_SetRenderTarget(gRenderer, nullptr);
-    return 1;
+}
+
+
+
+int LTexture::SetTexttoTexture(){
+    return 0;
 }
 
 void LTexture::SetButtonText(const char* txt) {
     buttonText = txt;
 }
-
-
-
-
-
-
-
-
-
-
 
 bool LTexture::loadFromFile(std::string path)
 {
@@ -169,9 +138,20 @@ bool LTexture::isLoaded()
 
 void LTexture::render(float x, float y)
 {
+    SDL_ClearError(); //szpont GPT
     //Set texture position
     SDL_FRect dstRect{ x, y, static_cast<float>(mWidth), static_cast<float>(mHeight) };
-
+    //SDL_Log("render: x=%f y=%f w=%d h=%d texture=%p", x, y, mWidth, mHeight, mTexture);
     //Render texture
-    SDL_RenderTexture(gRenderer, mTexture, nullptr, &dstRect);
+    bool result = SDL_RenderTexture(gRenderer, mTexture, nullptr, &dstRect);
+    //SDL_Log("SDL_RenderTexture result: %d error: %s", result, SDL_GetError());
+}
+
+LTexture::LTexture(LTexture&& other) noexcept {
+    mTexture = other.mTexture;
+    mWidth = other.mWidth;
+    mHeight = other.mHeight;
+    gRenderer = other.gRenderer;
+    buttonText = other.buttonText;
+    other.mTexture = nullptr;  
 }
