@@ -72,6 +72,8 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,int xpo
 
 
 int LTexture::SetTexttoTexture(){
+    
+
     return 0;
 }
 
@@ -145,13 +147,4 @@ void LTexture::render(float x, float y)
     //Render texture
     bool result = SDL_RenderTexture(gRenderer, mTexture, nullptr, &dstRect);
     //SDL_Log("SDL_RenderTexture result: %d error: %s", result, SDL_GetError());
-}
-
-LTexture::LTexture(LTexture&& other) noexcept {
-    mTexture = other.mTexture;
-    mWidth = other.mWidth;
-    mHeight = other.mHeight;
-    gRenderer = other.gRenderer;
-    buttonText = other.buttonText;
-    other.mTexture = nullptr;  
 }

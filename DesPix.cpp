@@ -92,7 +92,7 @@ public:
 };
 class ObjectRender {
 protected:
-	std::vector<LTexture> TextureList;
+	std::vector<LTexture*> TextureList;
 	GameWindow* window = nullptr;
 	float xPos=0;
 	float yPos=0;
@@ -116,7 +116,6 @@ public:
 
 
 void GameWindow::renderWindow() {
-	// dodac render i czyszczenie po klatce
 	SDL_SetRenderDrawColor(renderer, WindowObject.backgroundColor.r, WindowObject.backgroundColor.g, WindowObject.backgroundColor.b, 255); // ustawienie kolorku tla
 	SDL_RenderClear(renderer); // wyczyszczenie tla koloru
 	for (auto& obj : listaobiektow) {
@@ -156,7 +155,7 @@ public:
 		 //SDL_Log("xPos: %f yPos: %f", xPos, yPos);
 		 //SDL_Log("isLoaded: %d", TextureList.at(TargetTexture).isLoaded());
 
-		 TextureList.at(TargetTexture).render(xPos, yPos);
+		 TextureList.at(TargetTexture)->render(xPos, yPos);
 		 //SDL_Log("Tekstura Rysowana.");
 	}
 	 void handleEvent(SDL_Event& ev) {
@@ -192,19 +191,20 @@ public:
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth*2), sizeHeight - (borderWidth*2), buttonColor, 0 + borderWidth, 0 + borderWidth);
 		 //SDL_Log("Fill narysowany");
 		 //SDL_Log("isLoaded: %d", Idle.isLoaded());
-		 TextureList.push_back(std::move(*texture)); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieźć nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
+		 TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieźć nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
 		 //SDL_Log("TextureList size: %d", (int)TextureList.size());
 		 texture = nullptr;
 		 texture = new LTexture(window->renderer);
 		 texture->CreateTexture(sizeWidth, sizeHeight);
 		 texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
-		 SDL_Color ciemnuch = { buttonColor.r+50,buttonColor.g+50,buttonColor.b+50 };
+		 SDL_Color ciemnuch = {buttonColor.r>>1,buttonColor.g>>1,buttonColor.b>>1};
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), ciemnuch, 0 + borderWidth, 0 + borderWidth);
-		 TextureList.push_back(std::move(*texture));
+		 TextureList.push_back(texture);
 	 }
 	 ~Przycisk(){
 		 for (auto& obj : TextureList) {
-			 obj.destroy();   
+			 obj->destroy();   
+			 delete obj;
 		 }
 	}
 };

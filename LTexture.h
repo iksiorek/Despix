@@ -12,9 +12,9 @@ public:
     LTexture(SDL_Renderer*);
     //Cleans up texture variables
     ~LTexture();
-    LTexture(LTexture&& other) noexcept;
-    LTexture(const LTexture&) = delete;             // konstruktor kopiuj¹cy – zabroniony
-    LTexture& operator=(const LTexture&) = delete;  // operator przypisania – zabroniony
+
+    LTexture(const LTexture&) = delete;             // konstruktor kopiujï¿½cy ï¿½ zabroniony
+    LTexture& operator=(const LTexture&) = delete;  // operator przypisania ï¿½ zabroniony
 
 
 
