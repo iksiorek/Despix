@@ -72,8 +72,11 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,int xpo
 
 
 int LTexture::SetTexttoTexture(){
+    SDL_SetRenderTarget(gRenderer, mTexture);
     
 
+    
+    SDL_SetRenderTarget(gRenderer, nullptr);
     return 0;
 }
 
