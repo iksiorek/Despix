@@ -25,7 +25,10 @@ private:
 protected:
 
 public:
-
+	float logicY = 0;
+	float logicX = 0;
+	float deltaTime = 0;
+	int MouseClicked = 0;
 	SDL_Renderer* renderer = nullptr;
 	SDL_Window* window = nullptr;
 	GameWindow() = delete;
@@ -99,8 +102,6 @@ protected:
 	float sizeWidth=0;
 	float sizeHeight=0;
 	int TargetTexture = 0;
-	float logicY = 0;
-	float logicX = 0;
 public:
 	virtual void rysuj() = 0;
 	virtual void handleEvent(SDL_Event& ev) = 0;
@@ -116,8 +117,8 @@ public:
 
 
 void GameWindow::renderWindow() {
-	SDL_SetRenderDrawColor(renderer, WindowObject.backgroundColor.r, WindowObject.backgroundColor.g, WindowObject.backgroundColor.b, 255); // ustawienie kolorku tla
 	SDL_RenderClear(renderer); // wyczyszczenie tla koloru
+	SDL_SetRenderDrawColor(renderer, WindowObject.backgroundColor.r, WindowObject.backgroundColor.g, WindowObject.backgroundColor.b, 255); // ustawienie kolorku tla
 	for (auto& obj : listaobiektow) {
 		obj->rysuj();  // 
 	}
@@ -131,8 +132,16 @@ void GameWindow::eventLoop() {
 		if (event.type == SDL_EVENT_WINDOW_RESIZED) {
 			WindowObject.width = event.window.data1;
 			WindowObject.height = event.window.data2;
+		}else
+		if (event.type == SDL_EVENT_MOUSE_MOTION) {
+			SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &logicX, &logicY);
+		}else
+		if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+			MouseClicked = 1;
+		}else
+		if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+			MouseClicked = 0;
 		}
-			
 		for (auto& obj : listaobiektow) {
 			obj->handleEvent(event);  // 
 		}
@@ -140,7 +149,12 @@ void GameWindow::eventLoop() {
 }
 // cyrk w chuj ale forward implementation jest OP
 void GameWindow::Run() {
+	uint64_t prevTicks = SDL_GetTicks();
+
 	while (dziala) {
+		uint64_t currentTicks = SDL_GetTicks();
+		deltaTime = (currentTicks - prevTicks) / 1000.0f;
+		prevTicks = currentTicks;
 		eventLoop();
 		renderWindow();
 	}
@@ -148,7 +162,8 @@ void GameWindow::Run() {
 
 class Przycisk : public ObjectRender {
 private:
-	
+	void (*callback)() = nullptr;
+	int used = 0;
 public:
 	 void rysuj() override {
 		 //SDL_Log("rysuj wywolane! TextureList size: %d", (int)TextureList.size());
@@ -158,26 +173,29 @@ public:
 		 TextureList.at(TargetTexture)->render(xPos, yPos);
 		 //SDL_Log("Tekstura Rysowana.");
 	}
-	 void handleEvent(SDL_Event& ev) {
-		 const SDL_FPoint p = { logicX,logicY};
+	 void handleEvent(SDL_Event& ev) override {
+		 const SDL_FPoint p = { window->logicX,window->logicY};
 		 SDL_FRect button{.x =xPos,.y=yPos,.h=sizeHeight};
 		 button.w = sizeWidth; // chuj wie czego sie czepia
-		 if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN && ev.button.button == 1 && SDL_PointInRectFloat(&p, &button)) {
+		 if (ev.button.button == 1 && window->MouseClicked == 1 && SDL_PointInRectFloat(&p, &button)) {
 				 TargetTexture = 1;
+
+				 if (callback && used == 1) {
+					 callback();
+					 used = 0;
+				 } 
 				 SDL_Log("Wcisnieto przycisk myszy !!!!");
 		}
 		else {
 				 TargetTexture = 0;
+				 used = 1;
 			 }			 
-		if(ev.type == SDL_EVENT_MOUSE_MOTION){
-			 SDL_RenderCoordinatesFromWindow(window->renderer, ev.button.x, ev.button.y, &logicX, &logicY);
-			 //SDL_Log("x,y: %f,%f ", logicX, logicY);
-		 }
 	 }
 	 Przycisk() = delete;
 	 // zdefiniowanie listy tektur rozmariu i przycisku
 	 // "spakowac" tekstury do jednej na kazdy stan przycisku
-	 Przycisk(GameWindow& win,float w,float h, float xpos, float ypos,SDL_Color buttonColor, SDL_Color borderColor, int borderWidth): ObjectRender(win) {
+	 Przycisk(GameWindow& win,float w,float h, float xpos, float ypos,SDL_Color buttonColor, SDL_Color borderColor, int borderWidth, const char* text, void cfun()): ObjectRender(win) {
+		 callback = *cfun;
 		 LTexture* texture= new LTexture(window->renderer);
 		 //LTexture Clicked(window->renderer);
 		 xPos = xpos;
@@ -189,6 +207,7 @@ public:
 		 texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 		 //SDL_Log("Border narysowany");
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth*2), sizeHeight - (borderWidth*2), buttonColor, 0 + borderWidth, 0 + borderWidth);
+		 texture->SetTexttoTexture(text);
 		 //SDL_Log("Fill narysowany");
 		 //SDL_Log("isLoaded: %d", Idle.isLoaded());
 		 TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieźć nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
@@ -199,6 +218,7 @@ public:
 		 texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 		 SDL_Color ciemnuch = {buttonColor.r>>1,buttonColor.g>>1,buttonColor.b>>1};
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), ciemnuch, 0 + borderWidth, 0 + borderWidth);
+		 texture->SetTexttoTexture(text);
 		 TextureList.push_back(texture);
 	 }
 	 ~Przycisk(){
@@ -209,6 +229,97 @@ public:
 	}
 };
 
+
+
+class TextInputField : public ObjectRender {
+private:
+	bool activeInput = false;
+	bool changed = false;
+	std::string TextValue = "";
+public:
+	std::string GetText() {
+
+		return TextValue;
+	}
+	bool GetStateInput() {
+		return activeInput;
+	}
+	void rysuj() override {
+		for (auto& obj : TextureList) {
+			obj->render(xPos, yPos);
+		}
+		if (changed) {
+			TextureList.at(1)->ClearTexture();
+			TextureList.at(1)->SetTexttoTexture(TextValue.c_str());
+			changed = false;
+		}
+	}
+	void handleEvent(SDL_Event& ev) override {
+		const SDL_FPoint p = { window->logicX,window->logicY };
+		SDL_FRect button{ .x = xPos,.y = yPos,.h = sizeHeight };
+		button.w = sizeWidth; // chuj wie czego sie czepia
+		if (ev.button.button == 1 && window->MouseClicked == 1 && SDL_PointInRectFloat(&p, &button)) {
+			SDL_Log("Wlaczono tryb wpierdolu!!!!");
+			activeInput = true;
+			SDL_StartTextInput(window->window);
+		}
+		else if (ev.button.button == 1 && window->MouseClicked == 1 && !(SDL_PointInRectFloat(&p, &button))) {
+			activeInput = false;
+			SDL_Log("Wylaczono tryb KYSu");
+			SDL_StopTextInput(window->window);
+		}
+		if (ev.type == SDL_EVENT_TEXT_INPUT) {
+			if (activeInput) {
+				TextValue += ev.text.text;
+				changed = true;  // przebuduj teksturę!
+			}
+		}
+		if (ev.type == SDL_EVENT_KEY_DOWN) {
+			if (activeInput && ev.key.key == SDLK_BACKSPACE && !TextValue.empty()) {
+				TextValue.pop_back();
+				changed = true; // przebuduj!
+			}
+		}
+	}
+
+	TextInputField(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color FieldColor, SDL_Color borderColor, int borderWidth) : ObjectRender(win) {
+			// TLO POLA WPISOWEGO
+			LTexture* texture = new LTexture(window->renderer);
+			xPos = xpos;
+			yPos = ypos;
+			sizeWidth = w;
+			sizeHeight = h;
+			texture->CreateTexture(sizeWidth, sizeHeight);
+			texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
+			texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
+			TextureList.push_back(texture);
+			texture = nullptr;
+			// TEKST ps. dużo łątwiej stworzyć taką samą teksturę niż ja probwac zrzucic z gpu a wygladac to bedzie lepiej czanim ja "wyczyszcze" nisczy to sesns ktory chcialem miec dla tego "zastosowania" ale dziala.
+			texture = new LTexture(window->renderer);
+			texture->CreateTexture(sizeWidth, sizeHeight);
+			texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
+			texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
+			//texture->SetTexttoTexture(text);
+			TextureList.push_back(texture);
+	}
+
+
+	~TextInputField() {
+		for (auto& obj : TextureList) {
+			obj->destroy();
+			delete obj;
+		}
+	}
+};
+
+
+
+
+
+void TestVoid() {
+	SDL_Log("Wcisnieto przycisk i wywolano funkcje void !");
+}
+
 int main(int argc, char* argv[])
 {
 	GameWindow gw(1280,720,"Despix");
@@ -216,7 +327,9 @@ int main(int argc, char* argv[])
 	gw.SetLogicWindowSize(1280, 720);
 	gw.InitLogicWindowSize();
 	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
-	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8);
+	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"TEKST",TestVoid);
+	Przycisk cwel(gw,100,50,1000,600,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"test",TestVoid);
+	TextInputField TextInput(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
 	gw.Run();
 	return 0;
 }

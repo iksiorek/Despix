@@ -15,7 +15,7 @@ public:
 
     LTexture(const LTexture&) = delete;             // konstruktor kopiuj�cy � zabroniony
     LTexture& operator=(const LTexture&) = delete;  // operator przypisania � zabroniony
-
+    void ClearTexture();
 
 
     //Loads texture from disk
@@ -28,8 +28,8 @@ public:
 
 
     void SetRender(SDL_Renderer* r);
-    int SetTexttoTexture();
-    void CreateFillRectangleToTexture(int w, int h, SDL_Color, int xpos, int ypos);
+    int SetTexttoTexture(const char*);
+    void CreateFillRectangleToTexture(int w, int h, SDL_Color, float xpos, float ypos);
 
     //bool TextInputTexture(int w, int h, SDL_Color kolor);
     //Cleans up texture

@@ -24,6 +24,14 @@ LTexture::~LTexture()
 void LTexture::SetRender(SDL_Renderer *r) {
     gRenderer = r;
 }
+void LTexture::ClearTexture() {
+    SDL_SetRenderTarget(gRenderer, mTexture);
+    SDL_SetRenderDrawColor(gRenderer, 0, 0, 0, 0);  // przezroczysty
+    SDL_RenderClear(gRenderer);  // czyści całą teksturę tym kolorem
+    SDL_SetRenderTarget(gRenderer, nullptr);
+}
+
+
 int LTexture::RectangleToTexture(int w,int h, SDL_Color kolor) {
     mTexture = SDL_CreateTexture(gRenderer,
         SDL_PIXELFORMAT_RGBA8888,
@@ -57,7 +65,7 @@ void LTexture::CreateTexture(int w,int h) {
         SDL_SetRenderTarget(gRenderer, nullptr);
         //tworze i czyszcze nowo stworzona teksture
 }
-void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,int xpos, int ypos) {
+void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float xpos, float ypos) {
     SDL_SetRenderTarget(gRenderer, mTexture);
     SDL_FRect rect;
     rect.x = xpos;
@@ -71,11 +79,30 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,int xpo
 
 
 
-int LTexture::SetTexttoTexture(){
+int LTexture::SetTexttoTexture(const char *text){
     SDL_SetRenderTarget(gRenderer, mTexture);
-    
+    if (text == "") {
+        return 0;
+        SDL_Log("Text is null");
+    }
+    TTF_Init();
+    TTF_Font* font = TTF_OpenFont("assets/fonts/ARIALBD.TTF", 40);
+    if (!font) {
+        SDL_Log("Font is not loaded");
+        return 1;
+    }
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, SDL_Color(255, 0, 255, 255));
+    if (!TextSurface) {
+        TextSurface = TTF_RenderText_Solid(font, " ", 0, SDL_Color(255, 0, 255, 255));
+    }
+    SDL_FRect TextPosition{ .x = static_cast<float>((mWidth / 2) - (TextSurface->w / 2)),.y = static_cast<float>((mHeight / 2) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
 
-    
+    SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
+    SDL_DestroySurface(TextSurface);
+    TTF_Quit();
+    SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
+    SDL_DestroyTexture(TextTexture); // maly wyciek hihi
+
     SDL_SetRenderTarget(gRenderer, nullptr);
     return 0;
 }
