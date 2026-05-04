@@ -75,7 +75,7 @@ public:
 		return WindowObject.namewindow;
 	}
 	// zwraca wskaznik do listy ktora przechowuje LogicWidth na 0, LogicHeight na 1;
-	int* GetLogicSize() {
+	int* GetLogicSize() const{
 		int lista[2] = { WindowObject.logicwidth,WindowObject.logicheight };
 		return lista;
 	}
@@ -297,8 +297,9 @@ public:
 			// TEKST ps. dużo łątwiej stworzyć taką samą teksturę niż ja probwac zrzucic z gpu a wygladac to bedzie lepiej czanim ja "wyczyszcze" nisczy to sesns ktory chcialem miec dla tego "zastosowania" ale dziala.
 			texture = new LTexture(window->renderer);
 			texture->CreateTexture(sizeWidth, sizeHeight);
-			texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
-			texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
+			texture->ClearTexture();
+			//texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
+			//texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
 			//texture->SetTexttoTexture(text);
 			TextureList.push_back(texture);
 	}
@@ -312,10 +313,85 @@ public:
 	}
 };
 
+class DiagramTemplate : public ObjectRender
+{
+protected:
+	int scaleDiagram = 1;
+	int PixelSize = 1;
+public:
+	DiagramTemplate(GameWindow& win):ObjectRender(win) {
+
+	 }
+	 virtual ~DiagramTemplate() {};
+	// ustawia "kwadrat" rysowania czyli 1 [j] = kwadratowi 5x5 przykladowo.
+	void SetPixelSize(int n) {
+		PixelSize = n;
+	}
+	void SetscaleDiagram(int n) {
+		scaleDiagram = n;
+	}
+	int GetPixelSize() {
+		return PixelSize;
+	}
+	int GetscaleDiagram() {
+		return scaleDiagram;
+	}
+	// przesuwanie calego wykresu przyda sie Bardzo. Do event Listener.
+private:
+
+};
+
+class axis: public DiagramTemplate
+{
+public:
+	void rysuj() override;
+	void handleEvent(SDL_Event& ev) override {};
+	axis(GameWindow& win);
+	~axis();
+
+private:
+
+};
+// to niemilosiernie rosnie + w zla strone
+axis::axis(GameWindow& win): DiagramTemplate(win)
+{
+	// sneaky niebiezpieczne >":) ale dziala wiec mi sie nie chce.
+	int *tab = window->GetLogicSize();
+	sizeWidth = tab[0];
+	sizeHeight = tab[1];
+	PixelSize = 10;
+	scaleDiagram = 3;
+	xPos = 0;
+	yPos = 0;
+	//tworzenie osi X z odpowiednia skala(zadzialaj pls od strzala)
+	LTexture* texture = new LTexture(window->renderer);
+	texture->CreateTexture(PixelSize*3, sizeHeight);
+	texture->ClearTexture();
+	texture->CreateFillRectangleToTexture(PixelSize, sizeHeight, SDL_Color(0,0,0,255), PixelSize, 0);
+	// totalny benger petla.
+	for (int i = 0; i < sizeHeight; i= i+PixelSize) {
+		if (((i / PixelSize) % scaleDiagram) == 0) {
+			texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 0, 0, 255), 0, i);
+			// ale bedzie rizz jak to zadziala taki tuff bede.
+		}
+	}
+	
+	TextureList.push_back(texture); // GUWNO ORZYLO od strzala.
+}
 
 
+// wez Rozmiar w tym wypadku okna najwyzej zmienie to na reczne dodawnaie zobacz jak.
+void axis::rysuj(){
+	for (auto& obj : TextureList) {
+		//wez sie wyrenderuj na srodku pls.
+		obj->render(sizeWidth/2-PixelSize/2, 0);
+	}
+}
 
+axis::~axis()
+{
 
+}
 void TestVoid() {
 	SDL_Log("Wcisnieto przycisk i wywolano funkcje void !");
 }
@@ -330,6 +406,9 @@ int main(int argc, char* argv[])
 	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"TEKST",TestVoid);
 	Przycisk cwel(gw,100,50,1000,600,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"test",TestVoid);
 	TextInputField TextInput(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
+	axis os(gw);
+	os.SetPixelSize(20);
+	os.SetscaleDiagram(2);
 	gw.Run();
 	return 0;
 }
