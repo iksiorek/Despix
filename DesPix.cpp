@@ -68,17 +68,20 @@ public:
 			return SDL_APP_CONTINUE;
 		}
 	}
-	void SetLogicAspectRatio(float &lowAspect1, float &lowAspect2, float &maxAspect1, float &maxAspect2) {
+	void SetLogicAspectRatio(float lowAspect1, float lowAspect2, float maxAspect1, float maxAspect2) {
 		SDL_SetWindowAspectRatio(window, lowAspect1 / lowAspect2, maxAspect1 / maxAspect2);
 	}
 	std::string GetNameWindow() {
 		return WindowObject.namewindow;
 	}
-	// zwraca wskaznik do listy ktora przechowuje LogicWidth na 0, LogicHeight na 1;
+	/* ciekawe zachowanie na windowsie wzgledem linuxa ta funkcja :)
 	int* GetLogicSize() const{
 		int lista[2] = { WindowObject.logicwidth,WindowObject.logicheight };
 		return lista;
 	}
+	*/
+	int GetLogicWidth() { return WindowObject.logicwidth; }
+	int GetLogicHeight() { return WindowObject.logicheight; }
 
 	void AddtoList(ObjectRender* obiekt) {
 		listaobiektow.push_back(obiekt);
@@ -355,11 +358,15 @@ private:
 // to niemilosiernie rosnie + w zla strone
 axis::axis(GameWindow& win): DiagramTemplate(win)
 {
-	// sneaky niebiezpieczne >":) ale dziala wiec mi sie nie chce.
+	// sneaky niebiezpieczne >":) ale dziala wiec mi sie nie chce. Spoiler z przyszłosci: nie dziala poprawnie xD windows ma swoj garbage collector ktory zapewnie przechowuje te super wartosci 
+	/*
 	int *tab = window->GetLogicSize();
 	sizeWidth = tab[0];
 	sizeHeight = tab[1];
-	PixelSize = 10;
+	*/
+	sizeWidth = window->GetLogicWidth();
+	sizeHeight = window->GetLogicHeight();
+	PixelSize = 1;
 	scaleDiagram = 3;
 	xPos = 0;
 	yPos = 0;
@@ -384,7 +391,8 @@ axis::axis(GameWindow& win): DiagramTemplate(win)
 void axis::rysuj(){
 	for (auto& obj : TextureList) {
 		//wez sie wyrenderuj na srodku pls.
-		obj->render(sizeWidth/2-PixelSize/2, 0);
+		float renderpos = (sizeWidth / 2.0f) - (PixelSize * 3.0f / 2.0f);
+		obj->render(renderpos, 0);
 	}
 }
 
@@ -400,15 +408,16 @@ int main(int argc, char* argv[])
 {
 	GameWindow gw(1280,720,"Despix");
 	gw.InitWindow();
-	gw.SetLogicWindowSize(1280, 720);
+	gw.SetLogicWindowSize(16, 9);
 	gw.InitLogicWindowSize();
 	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
-	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"TEKST",TestVoid);
-	Przycisk cwel(gw,100,50,1000,600,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"test",TestVoid);
-	TextInputField TextInput(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
+	gw.SetLogicAspectRatio(16, 9, 16, 9);
+	//Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),`8,"TEKST",TestVoid);
+	//Przycisk cwel(gw,100,50,1000,600,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"test",TestVoid);
+	//TextInputField TextInput(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
 	axis os(gw);
-	os.SetPixelSize(20);
-	os.SetscaleDiagram(2);
+	//os.SetPixelSize(20);
+	//os.SetscaleDiagram(2);
 	gw.Run();
 	return 0;
 }

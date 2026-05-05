@@ -63,6 +63,7 @@ void LTexture::CreateTexture(int w,int h) {
         SDL_SetRenderDrawColor(gRenderer, 255, 255,255, 255);
         SDL_RenderClear(gRenderer);
         SDL_SetRenderTarget(gRenderer, nullptr);
+        SDL_SetTextureScaleMode(mTexture, SDL_SCALEMODE_NEAREST);
         //tworze i czyszcze nowo stworzona teksture
 }
 void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float xpos, float ypos) {
