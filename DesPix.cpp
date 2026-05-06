@@ -358,7 +358,7 @@ private:
 	float renderposY = 0;
 };
 // to niemilosiernie rosnie + w zla strone
-axis::axis(GameWindow& win): DiagramTemplate(win)
+axis::axis(GameWindow& win) : DiagramTemplate(win)
 {
 	// sneaky niebiezpieczne >":) ale dziala wiec mi sie nie chce. Spoiler z przyszłosci: nie dziala poprawnie xD windows ma swoj garbage collector ktory zapewnie przechowuje te super wartosci 
 	/*
@@ -369,25 +369,25 @@ axis::axis(GameWindow& win): DiagramTemplate(win)
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
 	PixelSize = 10;
-	scaleDiagram = 2;
+	scaleDiagram = 4;
 	xPos = 0;
 	yPos = 0;
-	float centerY = sizeHeight/2;
-	float centerX = sizeWidth/2;
+	float const centerY = sizeHeight / 2;
+	float const centerX = sizeWidth / 2;
 	//tworzenie osi Y z odpowiednia skala(zadzialaj pls od strzala)
 	LTexture* texture = new LTexture(window->renderer);
-	texture->CreateTexture(PixelSize*3, sizeHeight);
+	texture->CreateTexture(PixelSize * 3, sizeHeight);
 	texture->ClearTexture();
-	texture->CreateFillRectangleToTexture(PixelSize, sizeHeight, SDL_Color(0,0,0,255), PixelSize, 0);
+	texture->CreateFillRectangleToTexture(PixelSize, sizeHeight, SDL_Color(0, 0, 0, 255), PixelSize, 0);
 	// totalny benger petla.
-	for (int i = 0; i < centerY+5; i= i+PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
+	for (int i = 0; i < centerY + 5; i = i + PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
 		if (((i / PixelSize) % scaleDiagram) == 0) {
-			texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 0, 0, 255), 0, i+centerY);
-			texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerY-i);
+			texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerY + i - (PixelSize / 2));
+			texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerY - i - (PixelSize / 2));
 			// ale bedzie rizz jak to zadziala taki tuff bede.
 		}
 	}
-	texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 128, 0, 255), 0, centerY);
+	texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 128, 0, 255), 0, centerY - (PixelSize / 2));
 	TextureList.push_back(texture); // GUWNO ORZYLO od strzala.
 
 
@@ -395,18 +395,18 @@ axis::axis(GameWindow& win): DiagramTemplate(win)
 	texture = nullptr;
 	//tworzenie osi X z odpowiednia skala(zadzialaj pls od strzala)
 	texture = new LTexture(window->renderer);
-	texture->CreateTexture(sizeWidth, PixelSize*3);
+	texture->CreateTexture(sizeWidth, PixelSize * 3);
 	texture->ClearTexture();
-	texture->CreateFillRectangleToTexture(sizeWidth, PixelSize, SDL_Color(0,0,0,255), 0, PixelSize);
+	texture->CreateFillRectangleToTexture(sizeWidth, PixelSize, SDL_Color(0, 0, 0, 255), 0, PixelSize);
 	// totalny benger petla.
-	for (int i = 0; i < centerX+5; i= i+PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
+	for (int i = 0; i < centerX + 5; i = i + PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
 		if (((i / PixelSize) % scaleDiagram) == 0) {
-			texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 0, 0, 255), 0, i+centerX);
-			texture->CreateFillRectangleToTexture(PixelSize*3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerX-i);
+			texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), centerX + i - (PixelSize / 2), 0);
+			texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), centerX - i - (PixelSize / 2), 0);
 			// ale bedzie rizz jak to zadziala taki tuff bede.
 		}
 	}
-	texture->CreateFillRectangleToTexture(PixelSize, PixelSize*3, SDL_Color(0, 128, 0, 255), 0, centerX);
+	texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 128, 0, 255), centerX - (PixelSize / 2), 0);
 	TextureList.push_back(texture); // GUWNO ORZYLO od strzala.
 
 }
@@ -423,10 +423,11 @@ void axis::rysuj(){
 
 	}
 	*/
-	float renderpos = (sizeWidth / 2.0f) - (PixelSize * 3.0f / 2.0f);
-	TextureList.at(0)->render(renderpos,0);
-	renderpos = (sizeHeight / 2.0f) - (PixelSize * 3.0f / 2.0f);
-	TextureList.at(1)->render(0,renderpos);
+	float renderpos_x = (sizeWidth / 2.0f) - (PixelSize * 3.0f / 2.0f);
+	TextureList.at(0)->render(renderpos_x, 0);
+
+	float renderpos_y = (sizeHeight / 2.0f) - (PixelSize * 3.0f / 2.0f);
+	TextureList.at(1)->render(0, renderpos_y);
 }
 
 axis::~axis()
