@@ -87,7 +87,7 @@ int LTexture::SetTexttoTexture(const char *text){
         SDL_Log("Text is null");
     }
     TTF_Init();
-    TTF_Font* font = TTF_OpenFont("assets/fonts/ARIALBD.TTF", 40);
+    TTF_Font* font = TTF_OpenFont("assets/fonts/minecraftia.ttf", 40);
     if (!font) {
         SDL_Log("Font is not loaded");
         return 1;
