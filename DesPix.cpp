@@ -321,7 +321,8 @@ class DiagramTemplate : public ObjectRender
 protected:
 	int scaleDiagram = 1;
 	int PixelSize = 1;
-
+	float renderposX = 0;
+	float renderposY = 0;
 public:
 	DiagramTemplate(GameWindow& win):ObjectRender(win) {
 
@@ -354,8 +355,6 @@ public:
 	~axis();
 
 private:
-	float renderposX = 0;
-	float renderposY = 0;
 };
 // to niemilosiernie rosnie + w zla strone
 axis::axis(GameWindow& win) : DiagramTemplate(win)
@@ -432,8 +431,67 @@ void axis::rysuj(){
 
 axis::~axis()
 {
+	for (auto& obj : TextureList) {
+		obj->destroy();   
+		delete obj;
+	}
+}
+
+class FunctionDraw: public DiagramTemplate
+{
+private:
+	std::string FunctionString = "";
+public:
+	FunctionDraw(GameWindow& w);
+	~FunctionDraw();
+	void rysuj() override;
+	void handleEvent(SDL_Event& ev) override {};
+	void SetStringFunction(std::string st);
+};
+
+FunctionDraw::FunctionDraw(GameWindow& w): DiagramTemplate(w)
+{
+	sizeWidth = window->GetLogicWidth();
+	sizeHeight = window->GetLogicHeight();
+	PixelSize = 10;
+	scaleDiagram = 4;
+	xPos = 0;
+	yPos = 0;
+	LTexture* texture = new LTexture(window->renderer);
+	texture->CreateTexture(sizeWidth,sizeHeight);
+	texture->ClearTexture();
+	TextureList.push_back(texture);
+
 
 }
+void FunctionDraw::SetStringFunction(std::string st){
+	FunctionString = st;
+}
+
+void FunctionDraw::rysuj(){
+	// sztuczne 0 osiowe srodek wykresu
+	// dodac sprawdzanie czy funkcja sie zmienila proste po prostu bede trzymal stary string funkcji
+	renderposX = sizeWidth/2 - PixelSize/2;
+	renderposY = sizeHeight/2 - PixelSize/2;
+	FunctionString = "x";
+	FunCpption funkcja(FunctionString);
+	for(int i = 0; i < sizeWidth/PixelSize; i++){
+			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 0, 0, 255), renderposX + (i*PixelSize), 0);
+			
+	}
+
+}
+
+FunctionDraw::~FunctionDraw()
+{
+
+}
+
+
+
+
+
+
 void TestVoid() {
 	SDL_Log("Wcisnieto przycisk i wywolano funkcje void !");
 }
