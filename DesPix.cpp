@@ -120,8 +120,10 @@ public:
 
 
 void GameWindow::renderWindow() {
-	SDL_RenderClear(renderer); // wyczyszczenie tla koloru
+	 // wyczyszczenie tla koloru
 	SDL_SetRenderDrawColor(renderer, WindowObject.backgroundColor.r, WindowObject.backgroundColor.g, WindowObject.backgroundColor.b, 255); // ustawienie kolorku tla
+	SDL_RenderClear(renderer);
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 	for (auto& obj : listaobiektow) {
 		obj->rysuj();  // 
 	}
@@ -457,31 +459,34 @@ FunctionDraw::FunctionDraw(GameWindow& w): DiagramTemplate(w)
 	scaleDiagram = 4;
 	xPos = 0;
 	yPos = 0;
+	renderposX = sizeWidth / 2 - PixelSize / 2;
+	renderposY = sizeHeight / 2 - PixelSize / 2;
 	LTexture* texture = new LTexture(window->renderer);
 	texture->CreateTexture(sizeWidth,sizeHeight);
 	texture->ClearTexture();
 	TextureList.push_back(texture);
-
-
 }
 void FunctionDraw::SetStringFunction(std::string st){
 	FunctionString = st;
 }
 
-void FunctionDraw::rysuj(){
-	// sztuczne 0 osiowe srodek wykresu
-	// dodac sprawdzanie czy funkcja sie zmienila proste po prostu bede trzymal stary string funkcji
-	renderposX = sizeWidth/2 - PixelSize/2;
-	renderposY = sizeHeight/2 - PixelSize/2;
-	FunctionString = "x";
+void FunctionDraw::rysuj() {
+	// nic kurwa nie zrobilem jebane rysowanie dodatkowych kropek.
+	TextureList.at(0)->ClearTexture();
+	FunctionString = "x^(2+1)";
 	FunCpption funkcja(FunctionString);
-	for(int i = 0; i < sizeWidth/PixelSize; i++){
-			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 0, 0, 255), renderposX + (i*PixelSize), 0);
-			
+	for (int i = -((sizeWidth / PixelSize) / 2); i < ((sizeWidth / PixelSize) / 2); i++) { // rozszerzenuie o 2 pkt jakby nie trafilo w przedzial ale by bylo dalej
+		funkcja.paramentry["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);
+		float yValue = funkcja.obliczRPN();
+		float drawX = renderposX + (i * PixelSize);
+		float drawY = renderposY - (round(yValue * scaleDiagram) * PixelSize);
+		if (drawY >= 0 && drawY < sizeHeight) {
+			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 255, 0, 255), drawX, drawY);
+		}
 	}
+	TextureList.at(0)->render(xPos, yPos);
 
 }
-
 FunctionDraw::~FunctionDraw()
 {
 
@@ -505,6 +510,7 @@ int main(int argc, char* argv[])
 	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
 	gw.SetLogicAspectRatio(16, 9, 16, 9);
 	axis os(gw);
+	FunctionDraw funkcja(gw);
 	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"TEKST",TestVoid);
 	Przycisk cwel(gw,100,50,1000,600,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"test",TestVoid);
 	//TextInputField TextInput(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);

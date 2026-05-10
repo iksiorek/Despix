@@ -42,6 +42,7 @@ public:
     int getWidth();
     int getHeight();
     bool isLoaded();
+    SDL_Texture* GetTexture() const;
 private:
     //Contains texture data
     SDL_Texture* mTexture;

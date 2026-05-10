@@ -26,9 +26,12 @@ void LTexture::SetRender(SDL_Renderer *r) {
 }
 void LTexture::ClearTexture() {
     SDL_SetRenderTarget(gRenderer, mTexture);
-    SDL_SetRenderDrawColor(gRenderer, 0, 0, 0, 0);  // przezroczysty
-    SDL_RenderClear(gRenderer);  // czyści całą teksturę tym kolorem
+    SDL_SetRenderDrawColor(gRenderer, 0, 0, 0, 0);
+    SDL_SetRenderDrawBlendMode(gRenderer, SDL_BLENDMODE_NONE);
+    SDL_RenderClear(gRenderer);
+    SDL_SetTextureBlendMode(mTexture, SDL_BLENDMODE_BLEND);
     SDL_SetRenderTarget(gRenderer, nullptr);
+    SDL_SetRenderDrawBlendMode(gRenderer, SDL_BLENDMODE_BLEND);
 }
 
 
@@ -58,16 +61,17 @@ void LTexture::CreateTexture(int w,int h) {
         SDL_PIXELFORMAT_RGBA8888,
         SDL_TEXTUREACCESS_TARGET,
         w, h);
-        SDL_SetTextureBlendMode(mTexture, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureBlendMode(mTexture, SDL_BLENDMODE_BLEND); // kolejnosc ma znaczenie :).
         SDL_SetRenderTarget(gRenderer, mTexture);
-        SDL_SetRenderDrawColor(gRenderer, 255, 255,255, 255);
+        SDL_SetRenderDrawColor(gRenderer, 0, 0,0, 0);
         SDL_RenderClear(gRenderer);
-        SDL_SetRenderTarget(gRenderer, nullptr);
         SDL_SetTextureScaleMode(mTexture, SDL_SCALEMODE_NEAREST);
+        SDL_SetRenderTarget(gRenderer, nullptr);
         //tworze i czyszcze nowo stworzona teksture
 }
 void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float xpos, float ypos) {
     SDL_SetRenderTarget(gRenderer, mTexture);
+    
     SDL_FRect rect;
     rect.x = xpos;
     rect.y = ypos;
@@ -75,6 +79,7 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float x
     rect.h = h;
     SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
     SDL_RenderFillRect(gRenderer, &rect);
+    SDL_SetRenderDrawBlendMode(gRenderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderTarget(gRenderer, nullptr);
 }
 
@@ -106,6 +111,10 @@ int LTexture::SetTexttoTexture(const char *text){
 
     SDL_SetRenderTarget(gRenderer, nullptr);
     return 0;
+}
+
+SDL_Texture* LTexture::GetTexture() const {
+    return mTexture;
 }
 
 void LTexture::SetButtonText(const char* txt) {
@@ -171,8 +180,9 @@ bool LTexture::isLoaded()
 
 void LTexture::render(float x, float y)
 {
-    SDL_ClearError(); //szpont GPT
+    SDL_ClearError(); 
     //Set texture position
+    SDL_SetTextureBlendMode(mTexture, SDL_BLENDMODE_BLEND);
     SDL_FRect dstRect{ x, y, static_cast<float>(mWidth), static_cast<float>(mHeight) };
     //SDL_Log("render: x=%f y=%f w=%d h=%d texture=%p", x, y, mWidth, mHeight, mTexture);
     //Render texture
