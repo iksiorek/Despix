@@ -367,6 +367,7 @@ axis::axis(GameWindow& win) : DiagramTemplate(win)
 	sizeWidth = tab[0];
 	sizeHeight = tab[1];
 	*/
+	// TO DO: przerzucic to do Rysuj() tu tylko dac tworzenie wielkosci tekstur skala bedzie sie zmieniac dynamicznie.
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
 	PixelSize = 10;
@@ -472,7 +473,7 @@ void FunctionDraw::SetStringFunction(std::string st){
 
 void FunctionDraw::rysuj() {
     TextureList.at(0)->ClearTexture();
-	FunctionString = "0"; // dodac przetwarzanie freaky niepoprawnych wartosci.
+	FunctionString = "x^2"; // dodac przetwarzanie freaky niepoprawnych wartosci.
     FunCpption funkcja(FunctionString);
     std::vector<float> pointsX;
     std::vector<float> pointsY;
@@ -497,7 +498,6 @@ void FunctionDraw::rysuj() {
         if (diff > PixelSize) {
     		float minY = min(pointsY[i], pointsY[i-1]);
     		float maxY = max(pointsY[i], pointsY[i-1]);
-    		// który X jest wyżej (mniejszy Y)?
     		float fillX = (pointsY[i] < pointsY[i-1]) ? pointsX[i] : pointsX[i-1]; // warunek na wartosci od srodka osi.
     		for (float fillY = minY; fillY <= maxY; fillY += PixelSize) {
         		TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 165, 0, 255),fillX, fillY);
@@ -507,12 +507,9 @@ void FunctionDraw::rysuj() {
 	}
 	// petla pelnych puntktow.
     for (int i = 0; i < pointsX.size(); i++) {
-    TextureList.at(0)->CreateFillRectangleToTexture(
-        PixelSize, PixelSize, SDL_Color(255, 255, 0, 255),
-        pointsX[i], pointsY[i]);
-}
+		TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 255, 0, 255),pointsX[i], pointsY[i]);
+	}
 	TextureList.at(0)->render(xPos, yPos);
-
 }
 FunctionDraw::~FunctionDraw()
 {
@@ -522,9 +519,54 @@ FunctionDraw::~FunctionDraw()
 	}
 }
 
+class Grid : public DiagramTemplate {
+public:
+	Grid(GameWindow& w);
+	~Grid();
+	void rysuj() override;
+	void handleEvent(SDL_Event& ev) override {};
+private:
+};
+Grid::Grid(GameWindow& w) : DiagramTemplate(w) {
+	sizeWidth = window->GetLogicWidth();
+	sizeHeight = window->GetLogicHeight();
+	PixelSize = 10;
+	scaleDiagram = 4;
+	xPos = 0;
+	yPos = 0;
+	renderposX = sizeWidth / 2 - PixelSize / 2;
+	renderposY = sizeHeight / 2 - PixelSize / 2;
+	LTexture* texture = new LTexture(window->renderer);
+	texture->CreateTexture(sizeWidth, sizeHeight);
+	texture->ClearTexture();
+	TextureList.push_back(texture);
+}
+void Grid::rysuj() {
+	TextureList.at(0)->ClearTexture();
+	float centerY = sizeHeight / 2;
+	float centerX = sizeWidth / 2;
+	for (int i = 0; i < centerY + 5; i += PixelSize) {
+		if (((i / PixelSize) % scaleDiagram) == 0) {
+			for (int j = 0; j < centerX + 5; j += PixelSize) {
+				if (((j / PixelSize) % scaleDiagram) == 0) {
+					TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(150, 150, 255, 240), centerX + j - (PixelSize / 2), centerY + i - (PixelSize / 2));
+					TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(150, 150, 255, 240), centerX - j - (PixelSize / 2), centerY + i - (PixelSize / 2));
+					TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(150, 150, 255, 240), centerX + j - (PixelSize / 2), centerY - i - (PixelSize / 2));
+					TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(150, 150, 255, 240), centerX - j - (PixelSize / 2), centerY - i - (PixelSize / 2));
+				}
+			}
+		}
+	}
 
+	TextureList.at(0)->render(xPos, yPos);
+}
 
-
+Grid::~Grid() {
+	for (auto& obj : TextureList) {
+		obj->destroy();
+		delete obj;
+	}
+}
 
 
 void TestVoid() {
@@ -539,6 +581,7 @@ int main(int argc, char* argv[])
 	gw.InitLogicWindowSize();
 	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
 	gw.SetLogicAspectRatio(16, 9, 16, 9);
+	Grid grid(gw);
 	axis os(gw);
 	FunctionDraw funkcja(gw);
 	Przycisk guzik(gw,300,100,100,100,SDL_Color(255,0,0,255),SDL_Color(0,0,0,255),8,"TEKST",TestVoid);
