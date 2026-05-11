@@ -471,25 +471,55 @@ void FunctionDraw::SetStringFunction(std::string st){
 }
 
 void FunctionDraw::rysuj() {
-	// nic kurwa nie zrobilem jebane rysowanie dodatkowych kropek.
-	TextureList.at(0)->ClearTexture();
-	FunctionString = "x^(2+1)";
-	FunCpption funkcja(FunctionString);
-	for (int i = -((sizeWidth / PixelSize) / 2); i < ((sizeWidth / PixelSize) / 2); i++) { // rozszerzenuie o 2 pkt jakby nie trafilo w przedzial ale by bylo dalej
-		funkcja.paramentry["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);
-		float yValue = funkcja.obliczRPN();
-		float drawX = renderposX + (i * PixelSize);
-		float drawY = renderposY - (round(yValue * scaleDiagram) * PixelSize);
-		if (drawY >= 0 && drawY < sizeHeight) {
-			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 255, 0, 255), drawX, drawY);
-		}
+    TextureList.at(0)->ClearTexture();
+	FunctionString = "0"; // dodac przetwarzanie freaky niepoprawnych wartosci.
+    FunCpption funkcja(FunctionString);
+    std::vector<float> pointsX;
+    std::vector<float> pointsY;
+
+	// Liczenie surowych wartosci i wrzucanie do tablic.
+    for (int i = -((sizeWidth / PixelSize) / 2); i < ((sizeWidth / PixelSize) / 2); i++) {
+        funkcja.paramentry["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);
+        float yValue = funkcja.obliczRPN();
+        float drawX = renderposX + (i * PixelSize);
+        float drawY = renderposY - (round(yValue * scaleDiagram) * PixelSize);
+        
+        if (drawY >= 0 && drawY < sizeHeight) {
+            pointsX.push_back(drawX);
+            pointsY.push_back(drawY);
+        }
+    }
+    
+    // Rysowanie pierw wypelnieni potem w osobnej petli "punkty" z rzeczywistymi (zaokraglonymi)wartosciami.
+    for (int i = 0; i < pointsX.size(); i++) {
+    if (i > 0) {
+        float diff = abs(pointsY[i] - pointsY[i-1]);
+        if (diff > PixelSize) {
+    		float minY = min(pointsY[i], pointsY[i-1]);
+    		float maxY = max(pointsY[i], pointsY[i-1]);
+    		// który X jest wyżej (mniejszy Y)?
+    		float fillX = (pointsY[i] < pointsY[i-1]) ? pointsX[i] : pointsX[i-1]; // warunek na wartosci od srodka osi.
+    		for (float fillY = minY; fillY <= maxY; fillY += PixelSize) {
+        		TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 165, 0, 255),fillX, fillY);
+    			}
+			}
+    	}
 	}
+	// petla pelnych puntktow.
+    for (int i = 0; i < pointsX.size(); i++) {
+    TextureList.at(0)->CreateFillRectangleToTexture(
+        PixelSize, PixelSize, SDL_Color(255, 255, 0, 255),
+        pointsX[i], pointsY[i]);
+}
 	TextureList.at(0)->render(xPos, yPos);
 
 }
 FunctionDraw::~FunctionDraw()
 {
-
+	for (auto& obj : TextureList) {
+		obj->destroy();   
+		delete obj;
+	}
 }
 
 
