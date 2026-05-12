@@ -1,246 +1,240 @@
 #include "FunCpption.h"
-
+#include <cmath>
 using namespace std;
 
-		std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) { // zrobic funkcje do lower_case rozwiaze to problem z wieloma rzeczami
-		std::vector<Token> TokenList;
-		// od najdluzszego do najkrotszego
-		std::string listafunkcji[] = { "max","min","sin","cos","ctg","pi","tg" };
-		for (int i = 0, inumber = 0; i < function.length(); i++) {
-			char c = function.at(i);
-			//czy to liczba japierdole zadzialalo od strzala jestem PROGRAMISTOM(MuzykaTv playboicarti i te sprawy)
-			if ((c >= '0') && (c <= '9')) {
-				int inumber = i;
-				while (inumber < (function.length()) && ((function.at(inumber) >= '0') && (function.at(inumber) <= '9') || (function.at(inumber) == '.'))) { //uzywanie at jest lepsze ale musze sobie przypomniec czemu
-					inumber++;
-				}
-				std::string CutNumber = function.substr(i, inumber - i);
-				Token liczba = { TypTokenu::LICZBA,stod(CutNumber),"",OperatorDzialania::BRAK };
-				TokenList.push_back(liczba);
-				i = inumber - 1; // Jest to po to by nie przeskakiwaæ nad kolejnymi znakami 
-			}
-			//sprawdzanie zmiennych i funkcji matematycznych i symboli. tu prosty warunek neguj¹cy 1 
-			else if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') { // else poniewaz jesli 1 kod sie wykona ten pominie i przeskoczy do nastepnej interacji petly
-				bool znalazlFunkcje = false;
-				//jak ta petla DOKLADNIE dziala TO DO:
-				for (std::string nazwa : listafunkcji) {
-					// czy od pozycji i zaczyna siê ta funkcja?
-					if (function.substr(i, nazwa.length()) == nazwa) {
-						TokenList.push_back({ TypTokenu::FUNKCJA, 0, nazwa, OperatorDzialania::FUNKCJA });
-						i += nazwa.length() - 1;
-						znalazlFunkcje = true;
-						break;
-					}
-				}
-				// jeœli nie funkcja – to zmienna (x, a, b itd.) przeskakuje i sprawdza znak po znaku w takim wypadku
-				if (!znalazlFunkcje) {
-					std::string zm(1, c);  // pojedynczy znak jako string
-					TokenList.push_back({ TypTokenu::ZMIENNA, 0, zm, OperatorDzialania::BRAK });
-					paramentry[zm] = 1;
-				}
-			}
-			else if (c == '+' || c == '-' || c == '*' || c == '/' || c == '^') {
-				OperatorDzialania op;
-				switch (c) {
-				case '+': op = OperatorDzialania::DODAWANIE; break;
-				case '-': op = OperatorDzialania::ODEJMOWANIE; break;
-				case '*': op = OperatorDzialania::MNOZENIE; break;
-				case '/': op = OperatorDzialania::DZIELENIE; break;
-				case '^': op = OperatorDzialania::POTEGOWANIE; break;
-				}
-				TokenList.push_back({ TypTokenu::OPERATOR, 0, "", op });
-			}
+std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
+    std::vector<Token> TokenList;
+    std::string listafunkcji[] = { "max","min","sin","cos","ctg","pi","tg" };
 
-			// 4. NAWIASY
-			else if (c == '(') {
-				TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_L });
-			}
-			else if (c == ')') {
-				TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_P });
-			}
-		}
+    // zabezpieczenie przed pustym stringiem.
+    if (function.empty() || function.find_first_not_of(" ") == std::string::npos) {
+        return TokenList;
+    }
 
+    for (int i = 0, inumber = 0; i < function.length(); i++) {
+        char c = function.at(i);
+        if ((c >= '0') && (c <= '9')) {
+            int inumber = i;
+            while (inumber < (function.length()) && ((function.at(inumber) >= '0') && (function.at(inumber) <= '9') || (function.at(inumber) == '.'))) {
+                inumber++;
+            }
+            std::string CutNumber = function.substr(i, inumber - i);
+            Token liczba = { TypTokenu::LICZBA,stod(CutNumber),"",OperatorDzialania::BRAK };
+            TokenList.push_back(liczba);
+            i = inumber - 1;
+        }
+        else if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
+            bool znalazlFunkcje = false;
+            for (std::string nazwa : listafunkcji) {
+                if (function.substr(i, nazwa.length()) == nazwa) {
+                    TokenList.push_back({ TypTokenu::FUNKCJA, 0, nazwa, OperatorDzialania::FUNKCJA });
+                    i += nazwa.length() - 1;
+                    znalazlFunkcje = true;
+                    break;
+                }
+            }
+            if (!znalazlFunkcje) {
+                std::string zm(1, c);
+                TokenList.push_back({ TypTokenu::ZMIENNA, 0, zm, OperatorDzialania::BRAK });
+                paramentry[zm] = 1;
+            }
+        }
+        else if (c == '+' || c == '-' || c == '*' || c == '/' || c == '^') {
+            OperatorDzialania op;
+            switch (c) {
+            case '+': op = OperatorDzialania::DODAWANIE; break;
+            case '-': op = OperatorDzialania::ODEJMOWANIE; break;
+            case '*': op = OperatorDzialania::MNOZENIE; break;
+            case '/': op = OperatorDzialania::DZIELENIE; break;
+            case '^': op = OperatorDzialania::POTEGOWANIE; break;
+            }
+            TokenList.push_back({ TypTokenu::OPERATOR, 0, "", op });
+        }
+        else if (c == '(') {
+            TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_L });
+        }
+        else if (c == ')') {
+            TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_P });
+        }
+        // nieznany znak – ignoruj (zabezpieczenie przed @!$ itp).
+    }
 
+    for (int i = 0; i < TokenList.size() - 1; i++) {
+        bool lewaCyfraLubZmienna =
+            TokenList[i].typ == TypTokenu::LICZBA ||
+            TokenList[i].typ == TypTokenu::ZMIENNA;
+        bool praweFunkcjaLubNawias =
+            TokenList[i + 1].typ == TypTokenu::FUNKCJA ||
+            TokenList[i + 1].typ == TypTokenu::ZMIENNA ||
+            TokenList[i + 1].rodzaj == OperatorDzialania::NAWIAS_L;
 
-		// IMPOSTOR while ((function.at(inumber) >= '0') && (function.at(inumber) <= '9') && (inumber < (function.length())) || (function.at(inumber) == '.'))
+        if (lewaCyfraLubZmienna && praweFunkcjaLubNawias) {
+            TokenList.insert(TokenList.begin() + i + 1,
+                { TypTokenu::OPERATOR, 0, "", OperatorDzialania::MNOZENIE });
+            i++;
+        }
+    }
 
-		//Szpont GPT nie chce mi sie tego pisac
-		for (int i = 0; i < TokenList.size() - 1; i++) {
-			bool lewaCyfraLubZmienna =
-				TokenList[i].typ == TypTokenu::LICZBA ||
-				TokenList[i].typ == TypTokenu::ZMIENNA;
-			bool praweFunkcjaLubNawias =
-				TokenList[i + 1].typ == TypTokenu::FUNKCJA ||
-				TokenList[i + 1].typ == TypTokenu::ZMIENNA ||
-				TokenList[i + 1].rodzaj == OperatorDzialania::NAWIAS_L;
+    return TokenList;
+}
 
-			if (lewaCyfraLubZmienna && praweFunkcjaLubNawias) {
-				// wstaw * miêdzy nimi
-				TokenList.insert(TokenList.begin() + i + 1,
-					{ TypTokenu::OPERATOR, 0, "", OperatorDzialania::MNOZENIE });
-				i++;
-			}
-		}
+std::vector<FunCpption::Token> FunCpption::TokenListToRPN(std::vector<Token> list) {
+    std::vector<Token> RPNlist;
+    std::vector<Token> stos;
 
+    auto priorytet = [](OperatorDzialania op) {
+        switch (op) {
+        case OperatorDzialania::DODAWANIE:
+        case OperatorDzialania::ODEJMOWANIE: return 1;
+        case OperatorDzialania::MNOZENIE:
+        case OperatorDzialania::DZIELENIE:   return 2;
+        case OperatorDzialania::POTEGOWANIE: return 3;
+        default: return 0;
+        }
+        };
+    auto czyPrawy = [](OperatorDzialania op) {
+        return op == OperatorDzialania::POTEGOWANIE;
+        };
 
-		return TokenList;
-	}
+    for (int i = 0; i < list.size(); i++) {
+        Token t = list.at(i);
+        if (t.typ == TypTokenu::LICZBA || t.typ == TypTokenu::ZMIENNA) {
+            RPNlist.push_back(t);
+        }
+        else if (t.typ == TypTokenu::FUNKCJA) {
+            stos.push_back(t);
+        }
+        else if (t.typ == TypTokenu::OPERATOR) {
+            if (t.rodzaj == OperatorDzialania::NAWIAS_L) {
+                stos.push_back(t);
+            }
+            else if (t.rodzaj == OperatorDzialania::NAWIAS_P) {
+                while (!stos.empty() && stos.back().rodzaj != OperatorDzialania::NAWIAS_L) {
+                    RPNlist.push_back(stos.back());
+                    stos.pop_back();
+                }
+                if (!stos.empty()) stos.pop_back();
+                if (!stos.empty() && stos.back().typ == TypTokenu::FUNKCJA) {
+                    RPNlist.push_back(stos.back());
+                    stos.pop_back();
+                }
+            }
+            else {
+                while (!stos.empty() &&
+                    stos.back().rodzaj != OperatorDzialania::NAWIAS_L &&
+                    (priorytet(stos.back().rodzaj) > priorytet(t.rodzaj) ||
+                        (priorytet(stos.back().rodzaj) == priorytet(t.rodzaj) && !czyPrawy(t.rodzaj)))) {
+                    RPNlist.push_back(stos.back());
+                    stos.pop_back();
+                }
+                stos.push_back(t);
+            }
+        }
+    }
+    while (!stos.empty()) {
+        RPNlist.push_back(stos.back());
+        stos.pop_back();
+    }
+    return RPNlist;
+}
 
-		std::vector<FunCpption::Token> FunCpption::TokenListToRPN(std::vector<Token> list) {
-		std::vector<Token> RPNlist;
-		std::vector<Token> stos;
+double FunCpption::obliczRPN() {
+    if (PTokenList.empty()) return 0.0;
 
-		//przypisanie priorytetow operatorom dzialania i jest to lambda(nielegalne zdefiniowanie funkcji wewnatrz funkcji)
-		auto priorytet = [](OperatorDzialania op) {
-			switch (op) {
-			case OperatorDzialania::DODAWANIE:
-			case OperatorDzialania::ODEJMOWANIE: return 1;
-			case OperatorDzialania::MNOZENIE:
-			case OperatorDzialania::DZIELENIE:   return 2;
-			case OperatorDzialania::POTEGOWANIE:       return 3;
-			default: return 0;
-			}
-			};
-		//lambda 2
-		auto czyPrawy = [](OperatorDzialania op) {
-			return op == OperatorDzialania::POTEGOWANIE;
-			};
+    std::vector<Token> rpn = PTokenList;
+    std::vector<double> stos;
 
-		for (int i = 0; i < list.size(); i++) {
-			Token t = list.at(i);
+    for (auto& t : rpn) {
+        if (t.typ == TypTokenu::LICZBA) {
+            stos.push_back(t.wartosc);
+        }
+        else if (t.typ == TypTokenu::ZMIENNA) {
+            auto it = paramentry.find(t.nazwa);
+            if (it != paramentry.end()) {
+                stos.push_back(it->second);
+            }
+            else {
+                stos.push_back(0.0);  // zabezpiecznienie gdyby jakims cudem nie znaleziono jakies zmiennej zmiennej. chociaz moze lepiej bedize 1 oddawac ?
+            }
+        }
+        else if (t.typ == TypTokenu::OPERATOR) {
+            if (stos.size() < 2) return 0.0;  // zabezpieczenie, czemu ? Musze sobie przypomniec.
+            double b = stos.back(); stos.pop_back();
+            double a = stos.back(); stos.pop_back();
+            switch (t.rodzaj) {
+            case OperatorDzialania::DODAWANIE:   stos.push_back(a + b); break;
+            case OperatorDzialania::ODEJMOWANIE: stos.push_back(a - b); break;
+            case OperatorDzialania::MNOZENIE:    stos.push_back(a * b); break;
+            case OperatorDzialania::DZIELENIE:
+                // zabezpieczenie przed dzieleniem przez 0.
+                stos.push_back(b != 0 ? a / b : 0.0); break;
+            case OperatorDzialania::POTEGOWANIE: stos.push_back(pow(a, b)); break;
+            }
+        }
+        else if (t.typ == TypTokenu::FUNKCJA) {
+            if (stos.empty()) return 0.0;  // zabezpieczenie!
 
-			// liczba lub zmienna – od razu na wyjœcie
-			if (t.typ == TypTokenu::LICZBA || t.typ == TypTokenu::ZMIENNA) {
-				RPNlist.push_back(t);
-			}
+            // funkcje dwuargumentowe
+            if (t.nazwa == "max" || t.nazwa == "min") {
+                if (stos.size() < 2) return 0.0;
+                double b = stos.back(); stos.pop_back();
+                double a = stos.back(); stos.pop_back();
+                if (t.nazwa == "max") stos.push_back(std::max(a, b));
+                else                  stos.push_back(std::min(a, b));
+            }
+            // funkcje jednoargumentowe
+            else {
+                double a = stos.back(); stos.pop_back();
+                if (t.nazwa == "sin") stos.push_back(sin(a));
+                else if (t.nazwa == "cos") stos.push_back(cos(a));
+                else if (t.nazwa == "tg")  stos.push_back(tan(a));
+                else if (t.nazwa == "ctg") stos.push_back(1.0 / tan(a));
+                else if (t.nazwa == "pi")  stos.push_back(3.14159265358979);
+                else stos.push_back(a);  // nieznana funkcja – zwróæ argument
+            }
+        }
+    }
 
-			// funkcja – na stos
-			else if (t.typ == TypTokenu::FUNKCJA) {
-				stos.push_back(t);
-			}
+    if (stos.empty()) return 0.0;  // zabezpieczenie! 
+    return stos.back();
+}
 
-			// operator
-			else if (t.typ == TypTokenu::OPERATOR) {
+void FunCpption::TokenPrintList() {
+    std::vector<Token> listaTokenow = PTokenList;
+    cout << "Rozmiar TokenList: " << listaTokenow.size() << '\n';
+    for (auto& t : listaTokenow) {
+        switch (t.typ) {
+        case TypTokenu::LICZBA:   cout << "LICZBA:" << t.wartosc << "\n"; break;
+        case TypTokenu::ZMIENNA:  cout << "ZMIENNA:" << t.nazwa << "\n"; break;
+        case TypTokenu::OPERATOR:
+            switch (t.rodzaj) {
+            case OperatorDzialania::DODAWANIE:   cout << "OP:+\n"; break;
+            case OperatorDzialania::ODEJMOWANIE: cout << "OP:-\n"; break;
+            case OperatorDzialania::MNOZENIE:    cout << "OP:*\n"; break;
+            case OperatorDzialania::DZIELENIE:   cout << "OP:/\n"; break;
+            case OperatorDzialania::POTEGOWANIE: cout << "OP:^\n"; break;
+            case OperatorDzialania::NAWIAS_L:    cout << "OP:(\n"; break;
+            case OperatorDzialania::NAWIAS_P:    cout << "OP:)\n"; break;
+            default: cout << "OP:?\n"; break;
+            }
+            break;
+        case TypTokenu::FUNKCJA: cout << "FUNC:" << t.nazwa << "\n"; break;
+        }
+    }
+}
 
-				// nawias lewy – na stos
-				if (t.rodzaj == OperatorDzialania::NAWIAS_L) {
-					stos.push_back(t);
-				}
+FunCpption::FunCpption(std::string InputFunction) {
+    // zabezpieczenie przed pustym lub niepoprawnym inputem
+    if (InputFunction.empty() ||
+        InputFunction.find_first_not_of(" ") == std::string::npos) {
+        StringFunction = "0";
+        PTokenList = FunCpption::tokenizer("0");
+        PTokenList = FunCpption::TokenListToRPN(PTokenList);
+        return;
+    }
+    StringFunction = InputFunction;
+    PTokenList = FunCpption::tokenizer(InputFunction);
+    PTokenList = FunCpption::TokenListToRPN(PTokenList);
+}
 
-				// nawias prawy petla az do lewego
-				else if (t.rodzaj == OperatorDzialania::NAWIAS_P) {
-					while (!stos.empty() &&
-						stos.back().rodzaj != OperatorDzialania::NAWIAS_L) {
-						RPNlist.push_back(stos.back());
-						stos.pop_back();
-					}
-					stos.pop_back();
-
-					// jeœli na wierzchu stosu funkcja
-					if (!stos.empty() && stos.back().typ == TypTokenu::FUNKCJA) {
-						RPNlist.push_back(stos.back());
-						stos.pop_back();
-					}
-				}
-
-				// zwyk³y operator
-				else {
-					while (!stos.empty() &&
-						stos.back().rodzaj != OperatorDzialania::NAWIAS_L &&
-						(priorytet(stos.back().rodzaj) > priorytet(t.rodzaj) ||
-							(priorytet(stos.back().rodzaj) == priorytet(t.rodzaj)
-								&& !czyPrawy(t.rodzaj)))) {
-						RPNlist.push_back(stos.back());
-						stos.pop_back();
-					}
-					stos.push_back(t);
-				}
-			}
-		}
-
-		// wyrzuæ co zosta³o na stosie
-		while (!stos.empty()) {
-			RPNlist.push_back(stos.back());
-			stos.pop_back();
-		}
-
-		return RPNlist;
-	}
-	double FunCpption::obliczRPN() {
-		std::vector<Token> rpn = PTokenList;
-		std::vector<double> stos;
-
-		for (auto& t : rpn) { // to je po prostu for each bobicki GAZPROM
-			if (t.typ == TypTokenu::LICZBA) {
-				stos.push_back(t.wartosc);
-			}
-			else if (t.typ == TypTokenu::ZMIENNA) {
-				auto it = paramentry.find(t.nazwa);
-				stos.push_back(it->second);
-			}
-
-			else if (t.typ == TypTokenu::OPERATOR) {
-				double b = stos.back();
-				stos.pop_back();  // druga myszula
-				double a = stos.back();
-				stos.pop_back();  // pierwsza liczunia
-
-				switch (t.rodzaj) {
-				case OperatorDzialania::DODAWANIE:    stos.push_back(a + b); break;
-				case OperatorDzialania::ODEJMOWANIE:  stos.push_back(a - b); break;
-				case OperatorDzialania::MNOZENIE:     stos.push_back(a * b); break;
-				case OperatorDzialania::DZIELENIE:    stos.push_back(a / b); break;
-				case OperatorDzialania::POTEGOWANIE:  stos.push_back(pow(a, b)); break;
-				}
-			}
-			//TO DO: napisac dla funckji obliczanie wartosci
-			else if (t.typ == TypTokenu::FUNKCJA) {
-				double a = stos.back();
-				stos.pop_back();  // pierwsza liczunia
-
-
-				/*
-				switch (t.nazwa) {
-				case "OperatorDzialania::DODAWA":    stos.push_back(a + b); break;
-				case OperatorDzialania::ODEJMOWANIE:  stos.push_back(a - b); break;
-				case OperatorDzialania::MNOZENIE:     stos.push_back(a * b); break;
-				case OperatorDzialania::DZIELENIE:    stos.push_back(a / b); break;
-				case OperatorDzialania::POTEGOWANIE:  stos.push_back(pow(a, b)); break;
-				}
-				*/
-			}
-
-		}
-
-		return stos.back();  // wynik(co tu kurwa sie dzieje pomalu trace rozumnosc w tym kodzie
-	}
-	void FunCpption::TokenPrintList() {
-		std::vector<Token> listaTokenow = PTokenList;
-		cout << "Rozmiar TokenList: " << listaTokenow.size() << '\n';
-		for (auto& t : listaTokenow) {
-			switch (t.typ) {
-			case TypTokenu::LICZBA:   cout << "LICZBA:" << t.wartosc << "\n"; break;
-			case TypTokenu::ZMIENNA:  cout << "ZMIENNA:" << t.nazwa << "\n"; break;
-			case TypTokenu::OPERATOR:
-				switch (t.rodzaj) {
-				case OperatorDzialania::DODAWANIE:   cout << "OP:+\n"; break;
-				case OperatorDzialania::ODEJMOWANIE: cout << "OP:-\n"; break;
-				case OperatorDzialania::MNOZENIE:    cout << "OP:*\n"; break;
-				case OperatorDzialania::DZIELENIE:   cout << "OP:/\n"; break;
-				case OperatorDzialania::POTEGOWANIE:      cout << "OP:^\n"; break;
-				case OperatorDzialania::NAWIAS_L:    cout << "OP:(\n"; break;
-				case OperatorDzialania::NAWIAS_P:    cout << "OP:)\n"; break;
-				default: cout << "OP:?\n"; break;
-				}
-				break;
-			case TypTokenu::FUNKCJA:  cout << "FUNC:" << t.nazwa << "\n"; break;
-			}
-		}
-	}
-	FunCpption::FunCpption(std::string InputFunction) {
-		StringFunction = InputFunction;
-		PTokenList = FunCpption::tokenizer(InputFunction);
-		PTokenList = FunCpption::TokenListToRPN(PTokenList);
-	}
-	std::unordered_map<std::string, double> paramentry;
-	//~FunCpption();
+std::unordered_map<std::string, double> paramentry;

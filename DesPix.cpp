@@ -212,7 +212,7 @@ public:
 		 texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 		 //SDL_Log("Border narysowany");
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth*2), sizeHeight - (borderWidth*2), buttonColor, 0 + borderWidth, 0 + borderWidth);
-		 texture->SetTexttoTexture(text);
+		 texture->SetTexttoTexture(text,40,0);
 		 //SDL_Log("Fill narysowany");
 		 //SDL_Log("isLoaded: %d", Idle.isLoaded());
 		 TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieźć nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
@@ -223,7 +223,7 @@ public:
 		 texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 		 SDL_Color ciemnuch = {buttonColor.r>>1,buttonColor.g>>1,buttonColor.b>>1};
 		 texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), ciemnuch, 0 + borderWidth, 0 + borderWidth);
-		 texture->SetTexttoTexture(text);
+		 texture->SetTexttoTexture(text, 40, 0);
 		 TextureList.push_back(texture);
 	 }
 	 ~Przycisk(){
@@ -255,7 +255,7 @@ public:
 		}
 		if (changed) {
 			TextureList.at(1)->ClearTexture();
-			TextureList.at(1)->SetTexttoTexture(TextValue.c_str());
+			TextureList.at(1)->SetTexttoTexture(TextValue.c_str(),20,1);
 			changed = false;
 		}
 	}
@@ -473,8 +473,8 @@ void FunctionDraw::SetStringFunction(std::string st){
 
 void FunctionDraw::rysuj() {
     TextureList.at(0)->ClearTexture();
-	FunctionString = "x^2"; // dodac przetwarzanie freaky niepoprawnych wartosci.
-    FunCpption funkcja(FunctionString);
+	FunctionString = "x^3"; // dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
+    FunCpption funkcja(FunctionString); // tu sie wywala.
     std::vector<float> pointsX;
     std::vector<float> pointsY;
 

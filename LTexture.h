@@ -28,7 +28,7 @@ public:
 
 
     void SetRender(SDL_Renderer* r);
-    int SetTexttoTexture(const char*);
+    int SetTexttoTexture(const char* text, int size, int textalign = 0, const char* fontpath = "assets/fonts/minecraftia.ttf", SDL_Color c = { 0,0,0,255 });
     void CreateFillRectangleToTexture(int w, int h, SDL_Color, float xpos, float ypos);
 
     //bool TextInputTexture(int w, int h, SDL_Color kolor);

@@ -84,24 +84,42 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float x
 }
 
 
-
-int LTexture::SetTexttoTexture(const char *text){
+// textalign: 0 -> center; 1 -> left 2 -> right; default -> center
+int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const char* fontpath, SDL_Color c) {
     SDL_SetRenderTarget(gRenderer, mTexture);
     if (text == "") {
         return 0;
         SDL_Log("Text is null");
     }
     TTF_Init();
-    TTF_Font* font = TTF_OpenFont("assets/fonts/minecraftia.ttf", 40);
+    TTF_Font* font = TTF_OpenFont(fontpath, size);
     if (!font) {
         SDL_Log("Font is not loaded");
         return 1;
     }
-    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, SDL_Color(255, 0, 255, 255));
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, c);
     if (!TextSurface) {
-        TextSurface = TTF_RenderText_Solid(font, " ", 0, SDL_Color(255, 0, 255, 255));
+        TextSurface = TTF_RenderText_Solid(font, " ", 0, c);
     }
     SDL_FRect TextPosition{ .x = static_cast<float>((mWidth / 2) - (TextSurface->w / 2)),.y = static_cast<float>((mHeight / 2) - (TextSurface->h / 2)), .w = static_cast<float>(TextSurface->w),.h = static_cast<float>(TextSurface->h) };
+    switch(textalign) {
+    case 0: // CENTER
+        TextPosition.x = (mWidth - TextSurface->w) / 2.0f;
+        TextPosition.y = (mHeight - TextSurface->h) / 2.0f;
+        break;
+    case 1: // LEFT
+        TextPosition.x = 5.0f; 
+        TextPosition.y = (mHeight - TextSurface->h) / 2.0f;
+        break;
+    case 2: // RIGHT
+        TextPosition.x = static_cast<float>(mWidth - TextSurface->w - 5);
+        TextPosition.y = (mHeight - TextSurface->h) / 2.0f;
+        break;
+    default: // DEFAULT CENTER
+        TextPosition.x = (mWidth - TextSurface->w) / 2.0f;
+        TextPosition.y = (mHeight - TextSurface->h) / 2.0f;
+        break;
+    }
 
     SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
     SDL_DestroySurface(TextSurface);
