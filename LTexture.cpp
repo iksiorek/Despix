@@ -35,24 +35,6 @@ void LTexture::ClearTexture() {
 }
 
 
-int LTexture::RectangleToTexture(int w,int h, SDL_Color kolor) {
-    mTexture = SDL_CreateTexture(gRenderer,
-        SDL_PIXELFORMAT_RGBA8888,
-        SDL_TEXTUREACCESS_TARGET,
-        w, h);
-    mWidth = w;
-    mHeight = h;
-    SDL_SetRenderTarget(gRenderer, mTexture);
-    SDL_FRect rect;
-    rect.x = 0;
-    rect.y = 0;
-    rect.w = w;
-    rect.h = h;
-    SDL_SetRenderDrawColor(gRenderer, kolor.r, kolor.g, kolor.b, SDL_ALPHA_OPAQUE);
-    SDL_RenderFillRect(gRenderer, &rect);
-    SDL_SetRenderTarget(gRenderer, nullptr);
-    return 0;
-}
 //tworze pustą teksturę o konkrektnych wymiarach i przelaczam na nia render wsm to chyba dam na inicjalizatora potem
 void LTexture::CreateTexture(int w,int h) {
         mWidth = w;
@@ -134,7 +116,22 @@ int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const ch
 SDL_Texture* LTexture::GetTexture() const {
     return mTexture;
 }
+void LTexture::CreateTextTexture(const char* text, int size, const char* fontpath, SDL_Color c) {
+    TTF_Init();
+    TTF_Font* font = TTF_OpenFont(fontpath, size);
+    if (!font) {
+        SDL_Log("Font is not loaded");
+       
+    }
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, c);
+    if (!TextSurface) {
+        TextSurface = TTF_RenderText_Solid(font, " ", 0, c);
+    }
+     mTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
 
+
+    TTF_Quit();
+}
 void LTexture::SetButtonText(const char* txt) {
     buttonText = txt;
 }
@@ -176,6 +173,7 @@ bool LTexture::loadFromFile(std::string path)
 void LTexture::destroy()
 {
     //Clean up texture
+    TTF_Quit();
     SDL_DestroyTexture(mTexture);
     mTexture = nullptr;
     mWidth = 0;

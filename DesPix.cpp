@@ -1,6 +1,10 @@
 ﻿// DesPix.cpp: definiuje punkt wejścia dla aplikacji.
 //
-
+// TO DO: 1.dodac Viewport do funkcji zeby skalowalo autmatynzie glowna petla na szyi jak hudini do osbuli jesli w obrebie funkcji + scroll do skalowania(PRIORYTET)
+// 2. Dodac mozliwosc skalowania tylko jednej osi (OPCJONALNE)
+// 3. Dodac jeden blok do automatycznego tworzenia kolejnego bloku funkcja edycja koloru itp kolejna lista japidi.
+// 4. Dodac dynamiczne tworzenie ilosci zmiennych do edycji prócz "x" (PRIORYTET)
+// 5. SPrzeżyć funkcje z z polem specjalnym do tego TextInput (PRIORYTET)
 #include "DesPix.h"
 
 class ObjectRender;  // deklaracja "do przodu"
@@ -578,11 +582,11 @@ public:
 	ViewBlock(GameWindow& win);
 	~ViewBlock();
 	void CreateTexture(int w,int h); 
-	void addText(const char* text, int size,float xpos,float ypos, int textalign, const char* fontpath, SDL_Color c);
-	void addImage();
-	void addFillRectangle();
-	void CreateText(const char* text, int size, int textalign, const char* fontpath, SDL_Color c); // domyslnie przezroczyste tlo
-	void CreateImage(std::string path);
+	void addText(const char* text, int size, int textalign, const char* fontpath, SDL_Color c);
+	//void addImage();
+	void addFillRectangle(float w, float h, float xpos, float ypos, SDL_Color buttonColor);
+	void CreateText(const char* text, int size, float xpos, float ypos, int textalign, const char* fontpath, SDL_Color c); // domyslnie przezroczyste tlo
+	//void CreateImage(std::string path);
 	void rysuj() override;
 	//void handleEvent(SDL_Event& ev) override {};
 
@@ -602,20 +606,30 @@ void ViewBlock::CreateTexture(int w,int h){
 	TextureList.push_back(texture);
 
 }
-void ViewBlock::addText(const char* text, int size,float xpos,float ypos, int textalign, const char* fontpath, SDL_Color c){
+void ViewBlock::addText(const char* text, int size, int textalign, const char* fontpath, SDL_Color c){
+	TextureList.at(0)->SetTexttoTexture(text, size, textalign, fontpath, c);
+}
+void ViewBlock::CreateText(const char* text, int size, float xpos, float ypos, int textalign, const char* fontpath, SDL_Color c) {
+	LTexture* texture = new LTexture(window->renderer);
+	texture->CreateTextTexture(text, 20, fontpath, c);
+	this->xPos = xpos;
+	this->yPos = ypos;
+	TextureList.push_back(texture);
+}
+void ViewBlock::addFillRectangle(float w, float h, float xpos, float ypos, SDL_Color buttonColor) {
 
-	
 }
 
-
 void ViewBlock::rysuj(){
-
+	TextureList.at(0)->render(this->xPos, yPos);
 }
 
 ViewBlock::~ViewBlock()
 {
-
-
+	for (auto& obj : TextureList) {
+		obj->destroy();
+		delete obj;
+	}
 }
 
 
