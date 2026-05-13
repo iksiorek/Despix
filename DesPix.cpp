@@ -568,6 +568,59 @@ Grid::~Grid() {
 	}
 }
 
+// bloczek ktory bedzie dla napisow obrazow praktycznie surowy LTexture szczerze z niego moglem dziedziczyc wszystko
+class ViewBlock : public ObjectRender
+{
+private:
+	/* data */
+	// dodac zmienna by blokowac np jesli uzytkowni uzyje CreateText nie moze juz uzyc CreateTexture() chociaż możę.
+public:
+	ViewBlock(GameWindow& win);
+	~ViewBlock();
+	void CreateTexture(int w,int h); 
+	void addText(const char* text, int size,float xpos,float ypos, int textalign, const char* fontpath, SDL_Color c);
+	void addImage();
+	void addFillRectangle();
+	void CreateText(const char* text, int size, int textalign, const char* fontpath, SDL_Color c); // domyslnie przezroczyste tlo
+	void CreateImage(std::string path);
+	void rysuj() override;
+	//void handleEvent(SDL_Event& ev) override {};
+
+};
+
+ViewBlock::ViewBlock(GameWindow& win): ObjectRender(win)
+{
+
+}
+
+void ViewBlock::CreateTexture(int w,int h){
+	sizeWidth = w;
+	sizeHeight = h;
+	LTexture* texture = new LTexture(window->renderer);
+	texture->CreateTexture(sizeWidth, sizeHeight);
+	texture->ClearTexture();
+	TextureList.push_back(texture);
+
+}
+void ViewBlock::addText(const char* text, int size,float xpos,float ypos, int textalign, const char* fontpath, SDL_Color c){
+
+	
+}
+
+
+void ViewBlock::rysuj(){
+
+}
+
+ViewBlock::~ViewBlock()
+{
+
+
+}
+
+
+
+
 
 void TestVoid() {
 	SDL_Log("Wcisnieto przycisk i wywolano funkcje void !");
