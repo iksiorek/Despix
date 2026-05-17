@@ -10,6 +10,16 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+
 #include "LTexture.h"
 #include "FunCpption.h"
+#include "GameWindow.h"
+#include "Objects/ObjectRender.h"
+#include "Objects/Button.h"
+#include "Objects/TextInputField.h"
+#include "Objects/ViewBlock.h"
+#include "Diagram/DiagramTemplate.h"
+#include "Diagram/axis.h"
+#include "Diagram/Grid.h"
+#include "Diagram/FunctionDraw.h"
 // TODO: W tym miejscu przywołaj dodatkowe nagłówki wymagane przez program.

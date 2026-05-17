@@ -1,4 +1,5 @@
-﻿#include "LTexture.h"
+﻿#pragma once
+#include "LTexture.h"
 
 
 LTexture::LTexture(SDL_Renderer* r) :
@@ -118,18 +119,22 @@ SDL_Texture* LTexture::GetTexture() const {
 }
 void LTexture::CreateTextTexture(const char* text, int size, const char* fontpath, SDL_Color c) {
     TTF_Init();
+    //SDL_SetRenderTarget(gRenderer, nullptr);
     TTF_Font* font = TTF_OpenFont(fontpath, size);
     if (!font) {
         SDL_Log("Font is not loaded");
        
     }
+
     SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, c);
     if (!TextSurface) {
         TextSurface = TTF_RenderText_Solid(font, " ", 0, c);
     }
-     mTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
-
-
+    mWidth = TextSurface->w;
+    mHeight = TextSurface->h;
+    mTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
+    SDL_DestroySurface(TextSurface);
+    TTF_CloseFont(font);
     TTF_Quit();
 }
 void LTexture::SetButtonText(const char* txt) {
