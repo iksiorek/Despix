@@ -3,7 +3,7 @@
 #include <SDL3/SDL.h>
 #include "../GameWindow.h"
 
-axis::axis(GameWindow& win) : DiagramTemplate(win)
+axis::axis(GameWindow& win) : DiagramTemplate(win,0)
 {
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
@@ -76,8 +76,10 @@ void axis::rysuj() {
 
 axis::~axis()
 {
+	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();
 		delete obj;
 	}
+	*/
 }

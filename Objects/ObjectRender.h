@@ -1,5 +1,5 @@
 #pragma once
-//nienawidze cpp co za czlowiek wyprodukowa³ ten sposob includowania to powinno byc dawno zniszczone a nie dopiero w wersji cpp20
+//nienawidze cpp co za czlowiek wyprodukowaï¿½ ten sposob includowania to powinno byc dawno zniszczone a nie dopiero w wersji cpp20
 #include <vector>
 #include <SDL3/SDL.h>
 #include "../LTexture.h"
@@ -22,6 +22,6 @@ public:
 
 	};
 	GameWindow* getWindow() { return window; }
-	ObjectRender(GameWindow& w);
+	ObjectRender(GameWindow& w,int warstwa);
 
 };

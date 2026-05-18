@@ -7,14 +7,18 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include "LTexture.h"
+
 class ObjectRender;
 
 
 class GameWindow {
 private:
 	bool dziala = true;
-	std::vector<ObjectRender*> listaobiektow;
+	std::vector<ObjectRender*> warstwa0;
+	std::vector<ObjectRender*> warstwa1;
+	std::vector<ObjectRender*> warstwa2; // moglem zrobic dynamiczna liste vector do vectorow ObjectRender ale to zbyt duzy overkill dla tego projektu :)
 	std::vector<void(*)()> updateVoid;
+	
 	//std::vector<FunctionEntry> FunctionList;
 	struct Window {
 		int logicwidth = 0;
@@ -83,8 +87,22 @@ public:
 	void SetPixelSize(int px) {
 		ViewScale.Pixelsize = px;
 	}
-	void AddtoList(ObjectRender* obiekt) {
-		listaobiektow.push_back(obiekt);
+	// 3 warstwy 0- tlo 1- wykresy elementy majace byc przykryte(i tak overkill przy tym ze rozmiar maja miec mniejszy) 2 - wszystko inne przyciski itp
+	void AddtoList(ObjectRender* obiekt, int warstwa = 0) {
+		switch (warstwa)
+		{
+		case 0:
+				warstwa0.push_back(obiekt);
+			break;
+		case 1:
+				warstwa1.push_back(obiekt);
+			break;
+		case 2:
+				warstwa2.push_back(obiekt);
+			break;
+		default:
+			break;
+		}
 	}
 	void Run();
 	virtual ~GameWindow();

@@ -9,7 +9,7 @@ protected:
 	float renderposX = 0;
 	float renderposY = 0;
 public:
-	DiagramTemplate(GameWindow& win) :ObjectRender(win) {
+	DiagramTemplate(GameWindow& win, int warstwa) :ObjectRender(win, warstwa) {
 
 	}
 	virtual ~DiagramTemplate() {};

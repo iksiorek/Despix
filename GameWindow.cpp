@@ -36,7 +36,7 @@ int GameWindow::InitLogicWindowSize() {
 	}
 }
 GameWindow::~GameWindow() {
-	for (auto& obj : listaobiektow) {
+	for (auto& obj : warstwa0) {
 		delete obj;  // ale pamiec lubi wolmo spierdalac.
 	}
 	TTF_Quit();
@@ -50,8 +50,14 @@ void GameWindow::renderWindow() {
 	SDL_SetRenderDrawColor(renderer, WindowObject.backgroundColor.r, WindowObject.backgroundColor.g, WindowObject.backgroundColor.b, 255); // ustawienie kolorku tla
 	SDL_RenderClear(renderer);
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-	for (auto& obj : listaobiektow) {
-		obj->rysuj();  // 
+	for (auto& obj : warstwa0) {
+		obj->rysuj();  
+	}
+	for (auto& obj : warstwa1) {
+		obj->rysuj();   
+	}
+	for (auto& obj : warstwa2) {
+		obj->rysuj();   
 	}
 	SDL_RenderPresent(renderer); //renderowanie klatki
 }
@@ -76,7 +82,13 @@ void GameWindow::eventLoop() {
 					if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 						MouseClicked = 0;
 					}
-		for (auto& obj : listaobiektow) {
+		for (auto& obj : warstwa0) {
+			obj->handleEvent(event);  // 
+		}
+		for (auto& obj : warstwa1) {
+			obj->handleEvent(event);  // 
+		}
+		for (auto& obj : warstwa2) {
 			obj->handleEvent(event);  // 
 		}
 	}

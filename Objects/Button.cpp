@@ -39,7 +39,7 @@ void Button::handleEvent(SDL_Event& ev) {
 	}
 }
 
-Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color buttonColor, SDL_Color borderColor, int borderWidth, const char* text, void cfun()) : ObjectRender(win) {
+Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color buttonColor, SDL_Color borderColor, int borderWidth, const char* text, void cfun()) : ObjectRender(win,2) {
 	callback = *cfun;
 	LTexture* texture = new LTexture(window->renderer);
 	//LTexture Clicked(window->renderer);
@@ -55,7 +55,7 @@ Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Co
 	texture->SetTexttoTexture(text, 40, 0);
 	//SDL_Log("Fill narysowany");
 	//SDL_Log("isLoaded: %d", Idle.isLoaded());
-	TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieŸæ nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
+	TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzieï¿½ï¿½ nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
 	//SDL_Log("TextureList size: %d", (int)TextureList.size());
 	texture = nullptr;
 	texture = new LTexture(window->renderer);

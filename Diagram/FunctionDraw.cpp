@@ -4,7 +4,7 @@
 #include <cmath>
 #include "FunctionDraw.h"
 
-FunctionDraw::FunctionDraw(GameWindow& w) : DiagramTemplate(w)
+FunctionDraw::FunctionDraw(GameWindow& w) : DiagramTemplate(w,1)
 {
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
@@ -24,6 +24,7 @@ void FunctionDraw::SetStringFunction(std::string st) {
 }
 
 void FunctionDraw::rysuj() {
+	FunctionString = "x^2";
 	if (FunctionString != OldFunctionString) {
 		changed = true;
 	} // chyba na to mialem kiedys inny pomysl ? wtf ?
@@ -73,8 +74,10 @@ void FunctionDraw::rysuj() {
 }
 FunctionDraw::~FunctionDraw()
 {
+	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();
 		delete obj;
 	}
+	*/
 }

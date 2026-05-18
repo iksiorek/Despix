@@ -3,7 +3,7 @@
 #include "Grid.h"
 
 
-Grid::Grid(GameWindow& w) : DiagramTemplate(w) {
+Grid::Grid(GameWindow& w) : DiagramTemplate(w,0) {
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
 	PixelSize = window->GetPixelSize();
@@ -38,8 +38,10 @@ void Grid::rysuj() {
 }
 
 Grid::~Grid() {
+	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();
 		delete obj;
 	}
+	*/
 }

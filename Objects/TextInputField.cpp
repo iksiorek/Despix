@@ -31,7 +31,7 @@ void TextInputField::handleEvent(SDL_Event& ev) {
 	if (ev.type == SDL_EVENT_TEXT_INPUT) {
 		if (activeInput) {
 			TextValue += ev.text.text;
-			changed = true;  // przebuduj teksturê!
+			changed = true;  // przebuduj teksturï¿½!
 		}
 	}
 	if (ev.type == SDL_EVENT_KEY_DOWN) {
@@ -41,7 +41,7 @@ void TextInputField::handleEvent(SDL_Event& ev) {
 		}
 	}
 }
-TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color FieldColor, SDL_Color borderColor, int borderWidth) : ObjectRender(win) {
+TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color FieldColor, SDL_Color borderColor, int borderWidth) : ObjectRender(win,2) {
 	// TLO POLA WPISOWEGO
 	LTexture* texture = new LTexture(window->renderer);
 	xPos = xpos;
@@ -53,7 +53,7 @@ TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, fl
 	texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
 	TextureList.push_back(texture);
 	texture = nullptr;
-	// TEKST ps. du¿o ³¹twiej stworzyæ tak¹ sam¹ teksturê ni¿ ja probwac zrzucic z gpu a wygladac to bedzie lepiej czanim ja "wyczyszcze" nisczy to sesns ktory chcialem miec dla tego "zastosowania" ale dziala.
+	// TEKST ps. duï¿½o ï¿½ï¿½twiej stworzyï¿½ takï¿½ samï¿½ teksturï¿½ niï¿½ ja probwac zrzucic z gpu a wygladac to bedzie lepiej czanim ja "wyczyszcze" nisczy to sesns ktory chcialem miec dla tego "zastosowania" ale dziala.
 	texture = new LTexture(window->renderer);
 	texture->CreateTexture(sizeWidth, sizeHeight);
 	texture->ClearTexture();
@@ -63,8 +63,10 @@ TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, fl
 	TextureList.push_back(texture);
 }
 TextInputField::~TextInputField() {
+	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();
 		delete obj;
 	}
+	*/
 }

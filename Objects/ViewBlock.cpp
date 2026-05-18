@@ -1,7 +1,7 @@
 #include "../GameWindow.h"
 #include "ViewBlock.h"
 
-ViewBlock::ViewBlock(GameWindow& win) : ObjectRender(win)
+ViewBlock::ViewBlock(GameWindow& win) : ObjectRender(win,2)
 {
 
 }
@@ -52,8 +52,10 @@ void ViewBlock::handleEvent(SDL_Event& ev){
 }
 ViewBlock::~ViewBlock()
 {
+	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();
 		delete obj;
 	}
+	*/
 }
