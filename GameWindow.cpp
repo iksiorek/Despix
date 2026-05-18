@@ -1,6 +1,12 @@
+#pragma once
 #include "GameWindow.h"
 #include "Objects/ObjectRender.h"
 
+#include "ContainerEntry.h"
+#include "Objects/Button.h" // na pozniej
+#include "Objects/TextInputField.h"
+#include "Diagram/FunctionDraw.h"
+#include "Objects/ViewBlock.h"
 GameWindow::GameWindow(int w, int h, std::string name) {
 	{
 		WindowObject.width = w;
@@ -98,14 +104,10 @@ void GameWindow::update() { // my to pato jedynki
 	for (auto& cb : updateVoid) {
 		cb();
 	}
-	/*
-	for (auto& entry : FunctionList) {
-		if (entry.pole->GetStateChanged() == false) {
-			entry.wykres->SetStringFunction(entry.pole->GetText());
-		}
-		entry.aktualizujZmienne();
+	for (auto& entry : ContainterList) {
+			SDL_Log("Sprawdzam bloczek, tekst: %s\n", entry->InputFunction->GetText().c_str());
+			entry->graf->SetStringFunction(entry->InputFunction->GetText());
 	}
-	*/
 }
 
 void GameWindow::Run() {

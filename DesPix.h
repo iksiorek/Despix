@@ -22,4 +22,5 @@
 #include "Diagram/axis.h"
 #include "Diagram/Grid.h"
 #include "Diagram/FunctionDraw.h"
+#include "ContainerEntry.h"
 // TODO: W tym miejscu przywołaj dodatkowe nagłówki wymagane przez program.

@@ -15,4 +15,5 @@ public:
 	void rysuj() override;
 	void handleEvent(SDL_Event& ev) override {};
 	void SetStringFunction(std::string st);
+	SDL_Color GetColor();
 };

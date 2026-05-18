@@ -44,26 +44,16 @@ FunctionEntry::aktualizujZmienne() {
 	}
 }
 */
-
+/*
+for (auto& entry : FunctionList) {
+	if (entry.pole->GetStateChanged() == false) {
+		entry.wykres->SetStringFunction(entry.pole->GetText());
+	}
+	entry.aktualizujZmienne();
+}
+*/
 void TestVoid() {
 	SDL_Log("Wcisnieto przycisk i wywolano funkcje void !");
-}
-
-//Diaboliczny plan >:)
-// zrobic osobna funkcje na sprawdzanie listy ? Czy z bomby dodawac funkcje void z structa ?
-struct FunctionEntry{
-	int position = 0;
-	GameWindow *gw = nullptr;
-	ViewBlock *tlo = nullptr;
-	FunctionDraw *funkcja = nullptr;
-	TextInputField *polefunkcji = nullptr;
-
-	float GetPosition();
-	void CheckFunction();
-};
-
-void CheckListofFunctionEntry(){
-	
 }
 
 
@@ -76,19 +66,12 @@ int main(int argc, char* argv[])
 	gw.InitLogicWindowSize();
 	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
 	gw.SetLogicAspectRatio(16, 9, 16, 9);
-	//Grid grid(gw);
-	//axis os(gw);
-	//FunctionDraw *funkcja = new FunctionDraw(gw);
-	std::vector<FunctionEntry> FunctionList;
-	new Button(gw, 300, 100, 100, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "TEKST", TestVoid);
-	new TextInputField(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
+	//new Button(gw, 300, 100, 100, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "TEKST", TestVoid);
+	//new TextInputField(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
 	new Grid(gw);
 	new axis(gw);
-	new FunctionDraw(gw);
-	
-	//ViewBlock tekst(gw);
-//	tekst.CreateText("Deys", 20, 250, 250, SDL_Color(128, 0, 128, 255));
-	//gw.AddEntryBlock(TextInput, funkcja);
+	new ContainerEntry(gw);
+	//new FunctionDraw(gw);
 	gw.Run();
 	return 0;
 }

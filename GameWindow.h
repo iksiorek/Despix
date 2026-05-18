@@ -9,11 +9,12 @@
 #include "LTexture.h"
 
 class ObjectRender;
-
+class ContainerEntry;
 
 class GameWindow {
 private:
 	bool dziala = true;
+	std::vector<ContainerEntry*> ContainterList;
 	std::vector<ObjectRender*> warstwa0;
 	std::vector<ObjectRender*> warstwa1;
 	std::vector<ObjectRender*> warstwa2; // moglem zrobic dynamiczna liste vector do vectorow ObjectRender ale to zbyt duzy overkill dla tego projektu :)
@@ -54,6 +55,9 @@ public:
 	}
 	void AddFunction(void fun()) {
 		updateVoid.push_back(fun);
+	}
+	void AddContainerEntry(ContainerEntry* block) {
+		ContainterList.push_back(block);
 	}
 	/*
 	void AddEntryBlock(TextInputField* pole, FunctionDraw* wykres) {

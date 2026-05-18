@@ -12,15 +12,12 @@ LTexture::LTexture(SDL_Renderer* r) :
 {
 
 }
-// ussless juz zrobilem automat :sunglasses:
-//TO DO: napisac zarzadzanie teksutrami od 0 aktualnie nie ma sensu w projekcie
 
 LTexture::~LTexture()
 {
     //Clean up texture
     destroy();
 }
-// JAK TO ZADZIALA TO MNIE POJEBIE ARMIA JP TO JEST POLONIA POLONIA KLUP.
 
 void LTexture::SetRender(SDL_Renderer *r) {
     gRenderer = r;
@@ -108,7 +105,7 @@ int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const ch
     SDL_DestroySurface(TextSurface);
     TTF_Quit();
     SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
-    SDL_DestroyTexture(TextTexture); // maly wyciek hihi
+    SDL_DestroyTexture(TextTexture); 
 
     SDL_SetRenderTarget(gRenderer, nullptr);
     return 0;

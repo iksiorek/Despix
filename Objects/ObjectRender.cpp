@@ -11,13 +11,12 @@
 #include "ObjectRender.h"
 //#include "../LTexture.h"
 
-//#include "GameWindow.h" // jakie to jest nieintuicyjne moze nie glupie ale nieintuicyjne xD
 
 ObjectRender::ObjectRender(GameWindow& w, int warstwa) : window(&w) {
 	window->AddtoList(this,warstwa);
 }
 ObjectRender::~ObjectRender() {
-    /*
+
     for (auto tex : TextureList) {
         if (tex != nullptr) {
             tex->destroy();
@@ -25,5 +24,5 @@ ObjectRender::~ObjectRender() {
         }
     }
     TextureList.clear();
-    */
+
 }

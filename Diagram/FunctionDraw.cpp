@@ -24,7 +24,7 @@ void FunctionDraw::SetStringFunction(std::string st) {
 }
 
 void FunctionDraw::rysuj() {
-	FunctionString = "x^2";
+	//FunctionString = "x^2";
 	if (FunctionString != OldFunctionString) {
 		changed = true;
 	} // chyba na to mialem kiedys inny pomysl ? wtf ?
