@@ -14,6 +14,9 @@ public:
 
 		return TextValue;
 	}
+	void SetText(std::string text){
+		TextValue = text;
+	}
 	bool GetStateInput() {
 		return activeInput;
 	}

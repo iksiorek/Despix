@@ -12,6 +12,8 @@ class ContainerEntry : ObjectRender
 {
 private:
 	// czy potrzebuje tlo jako private ? Nie wiem
+	int border = 0; //hehe mam bordera (:
+	float gap = 20;
 public:
 	FunctionDraw* graf = nullptr;
 	//Button* PrzyciskG = nullptr;
