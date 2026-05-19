@@ -29,10 +29,10 @@ void FunctionDraw::rysuj() {
 		changed = true;
 	} // chyba na to mialem kiedys inny pomysl ? wtf ?
 
-	if (changed) {
+	if (changed && FunctionString != " " && !(FunctionString.empty())) {
 		TextureList.at(0)->ClearTexture();
 		// dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
-		FunCpption funkcja(FunctionString); // tu sie wywala.
+		FunCpption funkcja(FunctionString); // tu sie wywala. problem z obslug¹ dzikich znakow jak "@" czy "!"
 		std::vector<float> pointsX;
 		std::vector<float> pointsY;
 
@@ -70,7 +70,9 @@ void FunctionDraw::rysuj() {
 		changed = false;
 		OldFunctionString = FunctionString;
 	}
-	TextureList.at(0)->render(xPos, yPos);
+	if (FunctionString != " " && !(FunctionString.empty())) {
+		TextureList.at(0)->render(xPos, yPos);
+	}
 }
 FunctionDraw::~FunctionDraw()
 {

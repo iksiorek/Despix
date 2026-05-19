@@ -2,9 +2,10 @@
 //
 // TO DO: 1.dodac Viewport do funkcji zeby skalowalo autmatynzie glowna petla na szyi jak hudini do osbuli jesli w obrebie funkcji + scroll do skalowania(PRIORYTET)
 // 2. Dodac mozliwosc skalowania tylko jednej osi (OPCJONALNE)
-// 3. Dodac jeden blok do automatycznego tworzenia kolejnego bloku funkcja edycja koloru itp kolejna lista japidi.
+// 3. Dodac jeden blok do automatycznego tworzenia kolejnego bloku funkcja edycja koloru itp kolejna lista japidi.(czesciowo zreobione)
 // 4. Dodac dynamiczne tworzenie ilosci zmiennych do edycji prócz "x" (PRIORYTET)
-// 5. SPrzeżyć funkcje z z polem specjalnym do tego TextInput (PRIORYTET)
+// 5. SPrzeżyć funkcje z z polem specjalnym do tego TextInput (PRIORYTET)(Zrobione)
+// 6. Poprawic wyswietlanie tekstu w TextInput 
 #include "DesPix.h"
 
 /*
@@ -71,6 +72,7 @@ int main(int argc, char* argv[])
 	new Grid(gw);
 	new axis(gw);
 	ContainerEntry* test = new ContainerEntry(gw);
+	//test->InputFunction->SetText("@");
 
 	//new FunctionDraw(gw);
 	gw.Run();

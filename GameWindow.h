@@ -20,7 +20,6 @@ private:
 	std::vector<ObjectRender*> warstwa2; // moglem zrobic dynamiczna liste vector do vectorow ObjectRender ale to zbyt duzy overkill dla tego projektu :)
 	std::vector<void(*)()> updateVoid;
 	
-	//std::vector<FunctionEntry> FunctionList;
 	struct Window {
 		int logicwidth = 0;
 		int logicheight = 0;
@@ -40,6 +39,8 @@ protected:
 		float skalaX = 4.0f;
 		float skalaY = 1.0f;
 		int Pixelsize = 10;
+		float width = 0;
+		float height = 0;
 	}ViewScale;
 public:
 	float logicY = 0;

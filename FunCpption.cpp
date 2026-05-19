@@ -1,5 +1,8 @@
 #include "FunCpption.h"
 #include <cmath>
+//TO DO: Brak obslugi x po prawie strony przyklad:
+// 5x => dziala poprawnie; x5 => zamienia w "x" nie dziala poprawnie >:(
+//2.Problem problem z ujemnymi wartosciami typu -0.5 (PRIORYTETOWE)
 using namespace std;
 
 std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
@@ -23,6 +26,7 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
             TokenList.push_back(liczba);
             i = inumber - 1;
         }
+        // TO DO: tu jest "problem" a zarazem rozwiazanie jego
         else if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
             bool znalazlFunkcje = false;
             for (std::string nazwa : listafunkcji) {
@@ -56,7 +60,11 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
         else if (c == ')') {
             TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_P });
         }
-        // nieznany znak – ignoruj (zabezpieczenie przed @!$ itp).
+        // nieznany znak – ignoruj (zabezpieczenie przed @!$ itp). ps. Dzial faktycznie
+    }
+    // zabezpieczneie przed pusta lista
+    if (TokenList.empty()) {
+        return TokenList;
     }
 
     for (int i = 0; i < TokenList.size() - 1; i++) {
@@ -81,7 +89,11 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
 std::vector<FunCpption::Token> FunCpption::TokenListToRPN(std::vector<Token> list) {
     std::vector<Token> RPNlist;
     std::vector<Token> stos;
-
+    // zabezpieczneie przed pusta lista nie musi dalej sprawdzac "przyspieszenie" dzialania
+    if (list.empty()) {
+        RPNlist = list;
+        return RPNlist;
+    }
     auto priorytet = [](OperatorDzialania op) {
         switch (op) {
         case OperatorDzialania::DODAWANIE:
@@ -154,7 +166,7 @@ double FunCpption::obliczRPN() {
                 stos.push_back(it->second);
             }
             else {
-                stos.push_back(0.0);  // zabezpiecznienie gdyby jakims cudem nie znaleziono jakies zmiennej zmiennej. chociaz moze lepiej bedize 1 oddawac ?
+                stos.push_back(0.0);  // zabezpiecznienie gdyby jakims cudem nie znaleziono jakies  zmiennej.
             }
         }
         else if (t.typ == TypTokenu::OPERATOR) {
@@ -172,7 +184,7 @@ double FunCpption::obliczRPN() {
             }
         }
         else if (t.typ == TypTokenu::FUNKCJA) {
-            if (stos.empty()) return 0.0;  // zabezpieczenie!
+            if (stos.empty()) return 0.0;  // zabezpieczenie.
 
             // funkcje dwuargumentowe
             if (t.nazwa == "max" || t.nazwa == "min") {
@@ -195,7 +207,7 @@ double FunCpption::obliczRPN() {
         }
     }
 
-    if (stos.empty()) return 0.0;  // zabezpieczenie! 
+    if (stos.empty()) return 0.0;  // zabezpieczenie!.
     return stos.back();
 }
 
@@ -224,7 +236,7 @@ void FunCpption::TokenPrintList() {
 }
 
 FunCpption::FunCpption(std::string InputFunction) {
-    // zabezpieczenie przed pustym lub niepoprawnym inputem
+    // zabezpieczenie przed pustym lub niepoprawnym inputem zabezpieczenie zabezpieczen doslownie
     if (InputFunction.empty() ||
         InputFunction.find_first_not_of(" ") == std::string::npos) {
         StringFunction = "0";

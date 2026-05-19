@@ -63,7 +63,7 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float x
     SDL_SetRenderTarget(gRenderer, nullptr);
 }
 
-
+// lepiej pozycjonowac tekst ?
 // textalign: 0 -> center; 1 -> left 2 -> right; default -> center
 int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const char* fontpath, SDL_Color c) {
     SDL_SetRenderTarget(gRenderer, mTexture);
@@ -114,6 +114,7 @@ int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const ch
 SDL_Texture* LTexture::GetTexture() const {
     return mTexture;
 }
+//TO DO: zabezpieczyc przed ""(Null)
 void LTexture::CreateTextTexture(const char* text, int size, const char* fontpath, SDL_Color c) {
     TTF_Init();
     //SDL_SetRenderTarget(gRenderer, nullptr);

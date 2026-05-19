@@ -5,6 +5,7 @@
 
 
 void TextInputField::rysuj() {
+	//TO DO: zmniejszyc teksture tekstu i recznie po prostup przesunac o Border dla tekstu
 	for (auto& obj : TextureList) {
 		obj->render(xPos, yPos);
 	}
@@ -14,6 +15,8 @@ void TextInputField::rysuj() {
 		changed = false;
 	}
 }
+
+// TO DO: POPRAWIC semnatycznie i pozycyjnie
 void TextInputField::handleEvent(SDL_Event& ev) {
 	const SDL_FPoint p = { window->logicX,window->logicY };
 	SDL_FRect button{ .x = xPos,.y = yPos,.h = sizeHeight };
@@ -53,7 +56,6 @@ TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, fl
 	texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), FieldColor, 0 + borderWidth, 0 + borderWidth);
 	TextureList.push_back(texture);
 	texture = nullptr;
-	// TEKST ps. du�o ��twiej stworzy� tak� sam� tekstur� ni� ja probwac zrzucic z gpu a wygladac to bedzie lepiej czanim ja "wyczyszcze" nisczy to sesns ktory chcialem miec dla tego "zastosowania" ale dziala.
 	texture = new LTexture(window->renderer);
 	texture->CreateTexture(sizeWidth, sizeHeight);
 	texture->ClearTexture();
