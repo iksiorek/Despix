@@ -29,7 +29,16 @@ private:
 		SDL_Color backgroundColor = { 0,0,0 };
 	};
 	Window WindowObject;
-
+	struct Mouse{
+		float xposition = 0;
+		float yposition = 0;
+		float clicked_x = 0;
+		float clicked_y = 0;
+		int button = 0;
+		bool clicked = 0;
+	};
+	Mouse maus;
+	
 
 	void renderWindow();
 	void eventLoop();
@@ -43,6 +52,9 @@ protected:
 		float height = 0;
 	}ViewScale;
 public:
+	int GetContainerListLength() const{
+		return ContainterList.size();
+	}
 	float logicY = 0;
 	float logicX = 0;
 	float deltaTime = 0;
@@ -51,6 +63,8 @@ public:
 	SDL_Window* window = nullptr;
 	GameWindow() = delete;
 	GameWindow(int w, int h, std::string name);
+	float GetMouseX() const;
+	float GetMouseY() const;
 	void SetBackgroundColor(SDL_Color c) {
 		WindowObject.backgroundColor = c;
 	}
@@ -58,13 +72,15 @@ public:
 		updateVoid.push_back(fun);
 	}
 	void AddContainerEntry(ContainerEntry* block) {
+
 		ContainterList.push_back(block);
 	}
-	/*
-	void AddEntryBlock(TextInputField* pole, FunctionDraw* wykres) {
-		FunctionList.push_back({ pole, wykres });
+	void SetWidthHeight(float w, float h){
+		ViewScale.width = w;
+		ViewScale.height = h;
 	}
-	*/
+	bool CheckClickedArea(float w,float h,float xpos,float ypos,int buttontype);
+	bool CheckArea(float w,float h,float xpos,float ypos,float xmouse,float ymouse);
 	void update();
 	int InitWindow();
 	void SetLogicWindowSize(int w, int h) {

@@ -1,4 +1,7 @@
 #pragma once
+#include <iostream>
+#include <string>
+
 #include "GameWindow.h"
 #include "Objects/ObjectRender.h"
 
@@ -15,6 +18,35 @@ GameWindow::GameWindow(int w, int h, std::string name) {
 
 	}
 }
+
+bool GameWindow::CheckArea(float w,float h,float xpos,float ypos, float xmouse,float ymouse){
+	const SDL_FPoint p = { xmouse,ymouse };
+	if(p.x >=xpos && p.x <=(xpos+w) && p.y >= ypos && p.y <=(ypos+h) ){
+		return true;
+	}else{
+		return false;
+	}
+}
+
+float GameWindow::GetMouseX() const{
+
+	return maus.xposition;
+}
+
+float GameWindow::GetMouseY() const{
+
+	return maus.yposition;
+}
+
+bool GameWindow::CheckClickedArea(float w,float h,float xpos,float ypos,int buttontype){
+	const SDL_FPoint p = { maus.clicked_x,maus.clicked_y };
+	if (maus.button == buttontype && maus.clicked == true && CheckArea(w,h,xpos,ypos,p.x,p.y)) {
+		return true;
+	}
+	return false;
+}
+
+
 int GameWindow::InitWindow()
 {
 	if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie zjebalo
@@ -79,14 +111,21 @@ void GameWindow::eventLoop() {
 		else
 			if (event.type == SDL_EVENT_MOUSE_MOTION) {
 				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &logicX, &logicY);
+				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &maus.xposition, &maus.yposition);
 			}
 			else
 				if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
 					MouseClicked = 1;
+					maus.clicked = true;
+					maus.clicked_x = maus.xposition;
+					maus.clicked_y = maus.yposition;
+					maus.button = event.button.button;
 				}
 				else
 					if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 						MouseClicked = 0;
+						maus.clicked = false;
+						maus.button = event.button.button;
 					}
 		for (auto& obj : warstwa0) {
 			obj->handleEvent(event);  // 
@@ -105,9 +144,11 @@ void GameWindow::update() { // my to pato jedynki
 		cb();
 	}
 	for (auto& entry : ContainterList) {
-			SDL_Log("Sprawdzam bloczek, tekst: %s\n", entry->InputFunction->GetText().c_str());
+			//SDL_Log("Sprawdzam bloczek, tekst: %s\n", entry->InputFunction->GetText().c_str());
 			entry->graf->SetStringFunction(entry->InputFunction->GetText());
+			entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
 	}
+
 }
 
 void GameWindow::Run() {

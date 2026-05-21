@@ -24,7 +24,8 @@ void Button::handleEvent(SDL_Event& ev) {
 	const SDL_FPoint p = { window->logicX,window->logicY };
 	SDL_FRect button{ .x = xPos,.y = yPos,.h = sizeHeight };
 	button.w = sizeWidth; //
-	if (ev.button.button == 1 && window->MouseClicked == 1 && SDL_PointInRectFloat(&p, &button)) {
+	
+	if (window->CheckClickedArea(sizeWidth,sizeHeight,xPos,yPos,1)) {
 		TargetTexture = 1;
 
 		if (callback && used == 1) {

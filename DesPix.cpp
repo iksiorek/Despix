@@ -71,7 +71,13 @@ int main(int argc, char* argv[])
 	//new TextInputField(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
 	new Grid(gw);
 	new axis(gw);
-	ContainerEntry* test = new ContainerEntry(gw);
+	//ContainerEntry* test = new ContainerEntry(gw);
+	//new ContainerEntry(gw);
+	new ContainerEntry(gw);
+	//new ContainerEntry(gw);
+	//new ContainerEntry(gw);
+	//new TextInputField(gw,100,80,100,150,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
+
 	//test->InputFunction->SetText("@");
 
 	//new FunctionDraw(gw);

@@ -18,15 +18,15 @@ void TextInputField::rysuj() {
 
 // TO DO: POPRAWIC semnatycznie i pozycyjnie
 void TextInputField::handleEvent(SDL_Event& ev) {
-	const SDL_FPoint p = { window->logicX,window->logicY };
-	SDL_FRect button{ .x = xPos,.y = yPos,.h = sizeHeight };
-	button.w = sizeWidth; // chuj wie czego sie czepia
-	if (ev.button.button == 1 && window->MouseClicked == 1 && SDL_PointInRectFloat(&p, &button)) {
-		SDL_Log("Wlaczono tryb wpierdolu!!!!");
-		activeInput = true;
-		SDL_StartTextInput(window->window);
+	
+	if (window->CheckClickedArea(sizeWidth,sizeHeight,xPos,yPos,1)) {
+		if(!activeInput){
+			SDL_Log("Wlaczono tryb wpierdolu!!!!");
+			activeInput = true;
+			SDL_StartTextInput(window->window);
+		}
 	}
-	else if (ev.button.button == 1 && window->MouseClicked == 1 && !(SDL_PointInRectFloat(&p, &button))) {
+	else if (!window->CheckArea(sizeWidth,sizeHeight,xPos,yPos,window->GetMouseX(),window->GetMouseY()) && ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN && ev.button.button == 1 && activeInput) {
 		activeInput = false;
 		SDL_Log("Wylaczono tryb KYSu");
 		SDL_StopTextInput(window->window);

@@ -32,7 +32,7 @@ void FunctionDraw::rysuj() {
 	if (changed && FunctionString != " " && !(FunctionString.empty())) {
 		TextureList.at(0)->ClearTexture();
 		// dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
-		FunCpption funkcja(FunctionString); // tu sie wywala. problem z obslug¹ dzikich znakow jak "@" czy "!"
+		FunCpption funkcja(FunctionString); // tu sie wywala. problem z obslugï¿½ dzikich znakow jak "@" czy "!"
 		std::vector<float> pointsX;
 		std::vector<float> pointsY;
 
@@ -58,14 +58,14 @@ void FunctionDraw::rysuj() {
 					float maxY = max(pointsY[i], pointsY[i - 1]);
 					float fillX = (pointsY[i] < pointsY[i - 1]) ? pointsX[i] : pointsX[i - 1]; // warunek na wartosci od srodka osi.
 					for (float fillY = minY; fillY <= maxY; fillY += PixelSize) {
-						TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 165, 0, 255), fillX, fillY);
+						TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(Kolorek.r>>1,Kolorek.g>>1,Kolorek.b>>1), fillX, fillY);
 					}
 				}
 			}
 		}
 		// petla pelnych puntktow.
 		for (int i = 0; i < pointsX.size(); i++) {
-			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, SDL_Color(255, 255, 0, 255), pointsX[i], pointsY[i]);
+			TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, PixelSize, Kolorek, pointsX[i], pointsY[i]);
 		}
 		changed = false;
 		OldFunctionString = FunctionString;

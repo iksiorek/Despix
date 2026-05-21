@@ -10,10 +10,19 @@ ContainerEntry::ContainerEntry(GameWindow& w){
 	sizeWidth = w.GetLogicWidth();
 	sizeHeight = 100;
 	border = 5;
-	tlo->CreateFillRectangle(sizeWidth, sizeHeight, SDL_Color(0, 0, 0, 0), 0, 400);
+	xPos =0;
+	yPos=500;
+	if(w.GetContainerListLength() != 0){
+		yPos = yPos+sizeHeight*w.GetContainerListLength();
+	} 
+
+	tlo->CreateFillRectangle(sizeWidth, sizeHeight, SDL_Color(0, 0, 0, 0), 0, yPos);
 	tlo->addFillRectangle(sizeWidth - 2*border, sizeHeight - 2*border, border, border, SDL_Color(50, 50, 50, 0));
 	graf = new FunctionDraw(w);
-	InputFunction = new TextInputField(w, 300, 80, 500, 400, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), 5);
+	InputFunction = new TextInputField(w, 300, 80, 500, yPos, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), 5);
+	for(int i=0;i<3;i++){
+		RGBcolors.push_back(new TextInputField(w, 60, 50, 50+gap*i, yPos, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), 5));
+	}
 
 	w.AddContainerEntry(this);
 }
