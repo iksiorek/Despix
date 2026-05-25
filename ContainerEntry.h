@@ -28,7 +28,9 @@ public:
 	void rysuj() override {};
 	virtual void handleEvent(SDL_Event& ev) override {};
 	~ContainerEntry();
-
+	int GetBorder() {
+		return border;
+	}
 
 
 };

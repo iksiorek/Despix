@@ -15,12 +15,26 @@ protected:
 	float sizeHeight = 0;
 	int TargetTexture = 0;
 public:
+	float GetWidth() {
+		return sizeWidth;
+	}
+	float GetHeight() {
+		return sizeHeight;
+	}
+	float GetXPos(){
+		return xPos;
+	}
+	float GetYPos() {
+		return yPos;
+	}
 	virtual void rysuj() = 0;
 	virtual void handleEvent(SDL_Event& ev) = 0;
 	virtual ~ObjectRender();
+	virtual bool wantsKeyboard() { return false; }
 	ObjectRender() :window(nullptr) {
 
 	};
+
 	GameWindow* getWindow() { return window; }
 	ObjectRender(GameWindow& w,int warstwa);
 

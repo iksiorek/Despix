@@ -10,6 +10,7 @@ private:
 	bool changed = false;
 	std::string TextValue = "";
 public:
+	bool wantsKeyboard() override { return true; }
 	std::string GetText() {
 
 		return TextValue;

@@ -113,28 +113,55 @@ void GameWindow::eventLoop() {
 				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &logicX, &logicY);
 				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &maus.xposition, &maus.yposition);
 			}
-			else
-				if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-					MouseClicked = 1;
-					maus.clicked = true;
-					maus.clicked_x = maus.xposition;
-					maus.clicked_y = maus.yposition;
-					maus.button = event.button.button;
-				}
-				else
-					if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-						MouseClicked = 0;
-						maus.clicked = false;
-						maus.button = event.button.button;
+		else
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+				MouseClicked = 1;
+				maus.clicked = true;
+				maus.clicked_x = maus.xposition;
+				maus.clicked_y = maus.yposition;
+				maus.button = event.button.button;
+				/*
+				bool hitAnyInputField = false;
+				for (auto* obj : warstwa2) {
+					// Sprawdzamy czy klikniêto w pole tekstowe w tym kontenerze
+					if (CheckArea(obj->GetWidth(),obj->GetHeight(),obj->GetXPos(),obj->GetYPos(),GetMouseX(),GetMouseY()) {
+
+						// Jeœli to inne pole ni¿ poprzednio, po prostu zmieniamy focus wewnêtrznie
+						// NIE wo³amy StopTextInput, bo i tak zaraz bêdziemy pisaæ
+						this->SetActiveField(entry->InputFunction);
+
+						hitAnyInputField = true;
+						SDL_StartTextInput(this->window); // Upewniamy siê, ¿e dzia³a
+						break;
 					}
+				}
+
+				// TYLKO jeœli NIE trafiliœmy w ¿adne pole, gasimy klawiaturê
+				if (!hitAnyInputField) {
+					this->ClearFocus();
+					SDL_StopTextInput(this->window);
+					SDL_Log("Klikniêto w t³o - zamykam wpisywanie");
+				}
+				*/
+			}
+		else
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+				MouseClicked = 0;
+				maus.clicked = false;
+				maus.button = event.button.button;
+			}
+
+
+
+
 		for (auto& obj : warstwa0) {
-			obj->handleEvent(event);  // 
+			obj->handleEvent(event);
 		}
 		for (auto& obj : warstwa1) {
-			obj->handleEvent(event);  // 
+			obj->handleEvent(event);
 		}
 		for (auto& obj : warstwa2) {
-			obj->handleEvent(event);  // 
+			obj->handleEvent(event);
 		}
 	}
 }
@@ -148,7 +175,7 @@ void GameWindow::update() {
 			entry->graf->SetStringFunction(entry->InputFunction->GetText());
 			entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
 			if(entry->graf->GetState()){
-				//entry->ColorFunctionBlock->
+				entry->ColorFunctionBlock->addFillRectangle(entry->ColorFunctionBlock->GetWidth() - 2 * entry->GetBorder(), entry->ColorFunctionBlock->GetHeight() - 2 * entry->GetBorder(), entry->GetBorder(), entry->GetBorder(), entry->graf->GetColor());
 			}
 		}
 
