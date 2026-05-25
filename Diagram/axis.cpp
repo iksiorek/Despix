@@ -2,7 +2,7 @@
 #include "axis.h"
 #include <SDL3/SDL.h>
 #include "../GameWindow.h"
-
+// TO DO: Wykonac skalowanie osi i wrzucic do pieca(rysuj)
 axis::axis(GameWindow& win) : DiagramTemplate(win,0)
 {
 	sizeWidth = window->GetLogicWidth();

@@ -16,8 +16,18 @@ public:
 	void rysuj() override;
 	void handleEvent(SDL_Event& ev) override {};
 	void SetStringFunction(std::string st);
-	SDL_Color GetColor();
+	//SDL_Color GetColor();
+	void SetState(bool state){
+		changed = state;
+	}
+	bool GetState() const{
+		return changed;
+	}
 	void SetColor(Uint8 r,Uint8 g, Uint8 b){
 		Kolorek = {r,g,b};
+		changed = true;
+	}
+	SDL_Color GetColor(){
+		return Kolorek;
 	}
 };

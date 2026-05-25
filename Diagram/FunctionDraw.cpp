@@ -21,21 +21,23 @@ FunctionDraw::FunctionDraw(GameWindow& w) : DiagramTemplate(w,1)
 }
 void FunctionDraw::SetStringFunction(std::string st) {
 	FunctionString = st;
+	changed = true;
 }
 
 void FunctionDraw::rysuj() {
 	//FunctionString = "x^2";
-	if (FunctionString != OldFunctionString) {
+	/*
+	if (FunctionString != OldFunctionString ) { // dodac przy inseterach
 		changed = true;
 	} // chyba na to mialem kiedys inny pomysl ? wtf ?
-
+	*/
 	if (changed && FunctionString != " " && !(FunctionString.empty())) {
 		TextureList.at(0)->ClearTexture();
 		// dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
 		FunCpption funkcja(FunctionString); // tu sie wywala. problem z obslug� dzikich znakow jak "@" czy "!"
 		std::vector<float> pointsX;
 		std::vector<float> pointsY;
-
+		
 		// Liczenie surowych wartosci i wrzucanie do tablic.
 		for (int i = -((sizeWidth / PixelSize) / 2); i < ((sizeWidth / PixelSize) / 2); i++) {
 			funkcja.paramentry["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);

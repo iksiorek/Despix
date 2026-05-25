@@ -7,6 +7,7 @@
 class FunctionDraw;
 class Button;
 class TextInputField;
+class ViewBlock;
 
 class ContainerEntry : ObjectRender
 {
@@ -21,6 +22,8 @@ public:
 	TextInputField* InputFunction = nullptr;
 	std::vector< TextInputField*> variableslistfunction;
 	std::vector< TextInputField*> RGBcolors;
+	ViewBlock* ColorFunctionBlock = nullptr;
+	ViewBlock* tlo = nullptr; // wali gdzies w tej okolicy errora ?
 	ContainerEntry(GameWindow& w);
 	void rysuj() override {};
 	virtual void handleEvent(SDL_Event& ev) override {};

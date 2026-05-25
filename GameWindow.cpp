@@ -139,7 +139,7 @@ void GameWindow::eventLoop() {
 	}
 }
 
-void GameWindow::update() { // my to pato jedynki
+void GameWindow::update() {
 	for (auto& cb : updateVoid) {
 		cb();
 	}
@@ -147,7 +147,10 @@ void GameWindow::update() { // my to pato jedynki
 			//SDL_Log("Sprawdzam bloczek, tekst: %s\n", entry->InputFunction->GetText().c_str());
 			entry->graf->SetStringFunction(entry->InputFunction->GetText());
 			entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
-	}
+			if(entry->graf->GetState()){
+				//entry->ColorFunctionBlock->
+			}
+		}
 
 }
 
