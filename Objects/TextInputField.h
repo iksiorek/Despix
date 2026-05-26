@@ -9,8 +9,11 @@ private:
 	bool activeInput = false;
 	bool changed = false;
 	std::string TextValue = "";
+	std::string assignedVariable = ""; // Nazwa zmiennej, np. "a"
 public:
-	bool wantsKeyboard() override { return true; }
+	bool wantsKeyboard() override { return true; } // poprawic implementacje przejmowania klawiatury
+	void setAssignedVariable(std::string var) { assignedVariable = var; }
+	std::string getAssignedVariable() { return assignedVariable; }
 	std::string GetText() {
 
 		return TextValue;

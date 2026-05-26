@@ -81,6 +81,7 @@ public:
 	}
 	bool CheckClickedArea(float w,float h,float xpos,float ypos,int buttontype);
 	bool CheckArea(float w,float h,float xpos,float ypos,float xmouse,float ymouse);
+	void RemoveFromList(ObjectRender* obiekt);
 	void update();
 	int InitWindow();
 	void SetLogicWindowSize(int w, int h) {

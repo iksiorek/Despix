@@ -30,17 +30,24 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
         else if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
             bool znalazlFunkcje = false;
             for (std::string nazwa : listafunkcji) {
-                if (function.substr(i, nazwa.length()) == nazwa) {
-                    TokenList.push_back({ TypTokenu::FUNKCJA, 0, nazwa, OperatorDzialania::FUNKCJA });
-                    i += nazwa.length() - 1;
-                    znalazlFunkcje = true;
-                    break;
+                // ZABEZPIECZENIE: SprawdŸ czy nie wyjdziemy poza stringa
+                if (i + nazwa.length() <= function.length()) {
+                    if (function.substr(i, nazwa.length()) == nazwa) {
+                        TokenList.push_back({ TypTokenu::FUNKCJA, 0, nazwa, OperatorDzialania::FUNKCJA });
+                        i += nazwa.length() - 1;
+                        znalazlFunkcje = true;
+                        break;
+                    }
                 }
             }
+
             if (!znalazlFunkcje) {
+                // ... reszta Twojego kodu dla zmiennej
                 std::string zm(1, c);
                 TokenList.push_back({ TypTokenu::ZMIENNA, 0, zm, OperatorDzialania::BRAK });
-                paramentry[zm] = 1;
+                if (paramentry.find(zm) == paramentry.end()) {
+                    paramentry[zm] = 1.0;
+                }
             }
         }
         else if (c == '+' || c == '-' || c == '*' || c == '/' || c == '^') {
@@ -235,7 +242,7 @@ void FunCpption::TokenPrintList() {
     }
 }
 
-FunCpption::FunCpption(std::string InputFunction) {
+FunCpption::FunCpption(std::string InputFunction, std::unordered_map<std::string, double>& zewnetrzneParametry): paramentry(zewnetrzneParametry) {
     // zabezpieczenie przed pustym lub niepoprawnym inputem zabezpieczenie zabezpieczen doslownie
     if (InputFunction.empty() ||
         InputFunction.find_first_not_of(" ") == std::string::npos) {
@@ -249,4 +256,18 @@ FunCpption::FunCpption(std::string InputFunction) {
     PTokenList = FunCpption::TokenListToRPN(PTokenList);
 }
 
-std::unordered_map<std::string, double> paramentry;
+
+
+std::vector<std::string> FunCpption::GetFoundVariables() {
+    std::vector<std::string> found;
+    for (auto& t : PTokenList) {
+        if (t.typ == TypTokenu::ZMIENNA) {
+            // Sprawdzamy, czy ju¿ nie dodaliœmy tej zmiennej do listy (¿eby nie by³o duplikatów)
+            bool juzJest = false;
+            for(auto& v : found) if(v == t.nazwa) juzJest = true;
+            
+            if (!juzJest) found.push_back(t.nazwa);
+        }
+    }
+    return found;
+}

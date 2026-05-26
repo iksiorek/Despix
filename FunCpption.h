@@ -31,11 +31,13 @@ private:
 	std::string StringFunction = "";
 	std::vector<Token> tokenizer(std::string function);
 	std::vector<Token> TokenListToRPN(std::vector<Token> list);
+	std::unordered_map<std::string, double>& paramentry;
 public:
 	double obliczRPN();
 	void TokenPrintList();
-	FunCpption(std::string InputFunction);
-	std::unordered_map<std::string, double> paramentry;
+	FunCpption(std::string InputFunction, std::unordered_map<std::string, double>& zewnêtrzneParametry);
+	std::vector<std::string> GetFoundVariables();
+	//std::unordered_map<std::string, double> paramentry;
 	//~FunCpption();
 };
 

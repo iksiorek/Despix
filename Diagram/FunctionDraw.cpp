@@ -20,8 +20,11 @@ FunctionDraw::FunctionDraw(GameWindow& w) : DiagramTemplate(w,1)
 	TextureList.push_back(texture);
 }
 void FunctionDraw::SetStringFunction(std::string st) {
-	FunctionString = st;
-	changed = true;
+	if (this->FunctionString != st) {
+		this->FunctionString = st;
+		this->changed = true; 
+		SDL_Log("ZmieniaczTekstu");
+	}
 }
 
 void FunctionDraw::rysuj() {
@@ -33,15 +36,20 @@ void FunctionDraw::rysuj() {
 	*/
 	if (changed && FunctionString != " " && !(FunctionString.empty())) {
 		TextureList.at(0)->ClearTexture();
+		if (FunctionTypePointer != nullptr) {
+			delete FunctionTypePointer;
+			FunctionTypePointer = nullptr;
+		}
+		SDL_Log("Zmieniono tekst funkcji");
 		// dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
-		FunCpption funkcja(FunctionString); // tu sie wywala. problem z obslug� dzikich znakow jak "@" czy "!"
+		FunctionTypePointer = new FunCpption(FunctionString, ParamList); // tu sie wywala. problem z obslug� dzikich znakow jak "@" czy "!"
 		std::vector<float> pointsX;
 		std::vector<float> pointsY;
 		
 		// Liczenie surowych wartosci i wrzucanie do tablic.
 		for (int i = -((sizeWidth / PixelSize) / 2); i < ((sizeWidth / PixelSize) / 2); i++) {
-			funkcja.paramentry["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);
-			float yValue = funkcja.obliczRPN();
+			ParamList["x"] = static_cast<double>(i) / static_cast<double>(scaleDiagram);
+			float yValue = FunctionTypePointer->obliczRPN();
 			float drawX = renderposX + (i * PixelSize);
 			float drawY = renderposY - (round(yValue * scaleDiagram) * PixelSize);
 
@@ -76,6 +84,60 @@ void FunctionDraw::rysuj() {
 		TextureList.at(0)->render(xPos, yPos);
 	}
 }
+
+std::unordered_map<std::string, double>&  FunctionDraw::GetFunctionVariablesList() {
+
+	return ParamList;
+}
+
+
+void FunctionDraw::ClearUnusedParams(std::vector<std::string> activeVars) {
+	// Przechodzimy przez całą mapę parametrów (naszą spiżarnię)
+	for (auto it = ParamList.begin(); it != ParamList.end(); ) {
+
+		std::string nazwaZmiennej = it->first; // np. "a"
+		bool czyZnaleziono = false;
+
+		// Szukamy tej zmiennej w liście aktywnych (zwykły for po wektorze)
+		for (const std::string& active : activeVars) {
+			if (active == nazwaZmiennej) {
+				czyZnaleziono = true;
+				break;
+			}
+		}
+
+		// Jeśli zmiennej nie ma w nowym wzorze funkcji -> usuwamy z mapy
+		if (!czyZnaleziono) {
+			it = ParamList.erase(it);
+		}
+		else {
+			++it; // Przechodzimy do kolejnego elementu mapy
+		}
+	}
+}
+
+
+
+std::vector<std::string> FunctionDraw::GetActiveVariablesFromParser() {
+	// KLUCZOWE ZABEZPIECZENIE
+	if (FunctionTypePointer == nullptr) {
+		// Jeśli parsera nie ma, spróbuj go stworzyć na szybko, żeby nie wywalić programu
+		if (!FunctionString.empty() && FunctionString != " ") {
+			FunctionTypePointer = new FunCpption(FunctionString, ParamList);
+			return FunctionTypePointer->GetFoundVariables();
+		}
+		return {};
+	}
+	return FunctionTypePointer->GetFoundVariables();
+}
+
+void FunctionDraw::UpdateParameter(std::string name, double value) {
+	if (name == "" || name == " ") return; // Ignoruj śmieci
+
+	this->ParamList[name] = value;
+	this->changed = true;
+}
+
 FunctionDraw::~FunctionDraw()
 {
 	/*

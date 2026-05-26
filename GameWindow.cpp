@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include <algorithm>
 
 #include "GameWindow.h"
 #include "Objects/ObjectRender.h"
@@ -44,6 +45,15 @@ bool GameWindow::CheckClickedArea(float w,float h,float xpos,float ypos,int butt
 		return true;
 	}
 	return false;
+}
+
+void GameWindow::RemoveFromList(ObjectRender* obiekt) {
+	auto removeFromVector = [&](std::vector<ObjectRender*>& v) {
+		v.erase(std::remove(v.begin(), v.end(), obiekt), v.end());
+	};
+	removeFromVector(warstwa0);
+	removeFromVector(warstwa1);
+	removeFromVector(warstwa2);
 }
 
 
@@ -123,24 +133,24 @@ void GameWindow::eventLoop() {
 				/*
 				bool hitAnyInputField = false;
 				for (auto* obj : warstwa2) {
-					// Sprawdzamy czy klikniêto w pole tekstowe w tym kontenerze
+					// Sprawdzamy czy klikniï¿½to w pole tekstowe w tym kontenerze
 					if (CheckArea(obj->GetWidth(),obj->GetHeight(),obj->GetXPos(),obj->GetYPos(),GetMouseX(),GetMouseY()) {
 
-						// Jeœli to inne pole ni¿ poprzednio, po prostu zmieniamy focus wewnêtrznie
-						// NIE wo³amy StopTextInput, bo i tak zaraz bêdziemy pisaæ
+						// Jeï¿½li to inne pole niï¿½ poprzednio, po prostu zmieniamy focus wewnï¿½trznie
+						// NIE woï¿½amy StopTextInput, bo i tak zaraz bï¿½dziemy pisaï¿½
 						this->SetActiveField(entry->InputFunction);
 
 						hitAnyInputField = true;
-						SDL_StartTextInput(this->window); // Upewniamy siê, ¿e dzia³a
+						SDL_StartTextInput(this->window); // Upewniamy siï¿½, ï¿½e dziaï¿½a
 						break;
 					}
 				}
 
-				// TYLKO jeœli NIE trafiliœmy w ¿adne pole, gasimy klawiaturê
+				// TYLKO jeï¿½li NIE trafiliï¿½my w ï¿½adne pole, gasimy klawiaturï¿½
 				if (!hitAnyInputField) {
 					this->ClearFocus();
 					SDL_StopTextInput(this->window);
-					SDL_Log("Klikniêto w t³o - zamykam wpisywanie");
+					SDL_Log("Klikniï¿½to w tï¿½o - zamykam wpisywanie");
 				}
 				*/
 			}
@@ -171,14 +181,43 @@ void GameWindow::update() {
 		cb();
 	}
 	for (auto& entry : ContainterList) {
-			//SDL_Log("Sprawdzam bloczek, tekst: %s\n", entry->InputFunction->GetText().c_str());
-			entry->graf->SetStringFunction(entry->InputFunction->GetText());
-			entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
-			if(entry->graf->GetState()){
-				entry->ColorFunctionBlock->addFillRectangle(entry->ColorFunctionBlock->GetWidth() - 2 * entry->GetBorder(), entry->ColorFunctionBlock->GetHeight() - 2 * entry->GetBorder(), entry->GetBorder(), entry->GetBorder(), entry->graf->GetColor());
+		entry->graf->SetStringFunction(entry->InputFunction->GetText());
+
+		// 2. Pobranie zmiennych z parsera
+		std::vector<std::string> wykryteZmienne = entry->graf->GetActiveVariablesFromParser();
+		entry->graf->ClearUnusedParams(wykryteZmienne);
+		auto& mapaParametrow = entry->graf->GetFunctionVariablesList();
+
+		// 3. AKTUALIZACJA I USUWANIE (Najpierw czyï¿½cimy to co jest)
+		for (auto it = entry->variableInputs.begin(); it != entry->variableInputs.end(); ) {
+			std::string nazwaZmiennej = (*it)->getAssignedVariable();
+
+			if (mapaParametrow.find(nazwaZmiennej) != mapaParametrow.end()) {
+				std::string tekst = (*it)->GetText();
+				if (!tekst.empty() && tekst != "-" && tekst != ".") {
+					entry->graf->UpdateParameter(nazwaZmiennej, atof(tekst.c_str()));
+				}
+				++it;
+			}
+			else {
+				delete (*it);
+				it = entry->variableInputs.erase(it);
+			}
+		}
+		for (auto const& [nazwa, wartosc] : mapaParametrow) {
+			if (nazwa == "x") continue;
+
+			if (!entry->czyPoleIstnieje(nazwa)) {
+				entry->dodajDynamicznePole(nazwa, wartosc);
 			}
 		}
 
+		entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
+
+		if (entry->graf->GetState()) {
+			entry->ColorFunctionBlock->addFillRectangle(entry->ColorFunctionBlock->GetWidth() - 2 * entry->GetBorder(),entry->ColorFunctionBlock->GetHeight() - 2 * entry->GetBorder(),entry->GetBorder(), entry->GetBorder(), entry->graf->GetColor());
+		}
+	}
 }
 
 void GameWindow::Run() {

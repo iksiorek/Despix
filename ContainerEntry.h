@@ -20,10 +20,13 @@ public:
 	//Button* PrzyciskG = nullptr;
 	//Button* PrzyciskD = nullptr;
 	TextInputField* InputFunction = nullptr;
-	std::vector< TextInputField*> variableslistfunction;
+	std::vector<TextInputField*> variableInputs; // Ta jedna lista do wszystkiego
 	std::vector< TextInputField*> RGBcolors;
 	ViewBlock* ColorFunctionBlock = nullptr;
+	std::vector<std::string> variableNames; 
 	ViewBlock* tlo = nullptr; // wali gdzies w tej okolicy errora ?
+
+	void syncVariables(GameWindow& w);
 	ContainerEntry(GameWindow& w);
 	void rysuj() override {};
 	virtual void handleEvent(SDL_Event& ev) override {};
@@ -31,6 +34,8 @@ public:
 	int GetBorder() {
 		return border;
 	}
+	bool czyPoleIstnieje(std::string nazwa);
+	void dodajDynamicznePole(std::string nazwa, double wartosc);
 
 
 };

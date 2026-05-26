@@ -103,7 +103,7 @@ int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const ch
 
     SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
     SDL_DestroySurface(TextSurface);
-    TTF_Quit();
+    TTF_CloseFont(font);
     SDL_RenderTexture(gRenderer, TextTexture, nullptr, &TextPosition);
     SDL_DestroyTexture(TextTexture); 
 
@@ -116,6 +116,7 @@ SDL_Texture* LTexture::GetTexture() const {
 }
 //TO DO: zabezpieczyc przed ""(Null)
 void LTexture::CreateTextTexture(const char* text, int size, const char* fontpath, SDL_Color c) {
+    destroy();
     TTF_Init();
     //SDL_SetRenderTarget(gRenderer, nullptr);
     TTF_Font* font = TTF_OpenFont(fontpath, size);
@@ -133,7 +134,6 @@ void LTexture::CreateTextTexture(const char* text, int size, const char* fontpat
     mTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
     SDL_DestroySurface(TextSurface);
     TTF_CloseFont(font);
-    TTF_Quit();
 }
 void LTexture::SetButtonText(const char* txt) {
     buttonText = txt;
@@ -176,7 +176,6 @@ bool LTexture::loadFromFile(std::string path)
 void LTexture::destroy()
 {
     //Clean up texture
-    TTF_Quit();
     SDL_DestroyTexture(mTexture);
     mTexture = nullptr;
     mWidth = 0;
