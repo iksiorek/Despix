@@ -16,15 +16,15 @@ ObjectRender::ObjectRender(GameWindow& w, int warstwa) : window(&w) {
 	window->AddtoList(this,warstwa);
 }
 ObjectRender::~ObjectRender() {
-	if (window != nullptr) {
-		window->RemoveFromList(this);
-	}
-    for (auto tex : TextureList) {
+	for (auto tex : TextureList) {
         if (tex != nullptr) {
             tex->destroy();
             delete tex;
         }
     }
     TextureList.clear();
-
+    
+    if (window != nullptr) {
+		window->RemoveFromList(this);
+	}
 }

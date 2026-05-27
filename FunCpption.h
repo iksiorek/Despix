@@ -35,7 +35,7 @@ private:
 public:
 	double obliczRPN();
 	void TokenPrintList();
-	FunCpption(std::string InputFunction, std::unordered_map<std::string, double>& zewnêtrzneParametry);
+	FunCpption(std::string InputFunction, std::unordered_map<std::string, double>& zewnetrzneParametry);
 	std::vector<std::string> GetFoundVariables();
 	//std::unordered_map<std::string, double> paramentry;
 	//~FunCpption();

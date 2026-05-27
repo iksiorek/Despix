@@ -41,4 +41,8 @@ public:
 		return Kolorek;
 	}
 	void UpdateParameter(std::string name, double value);
+
+	double GetParameterValue(std::string name){
+		return ParamList.at(name);
+	}
 };

@@ -30,7 +30,7 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
         else if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
             bool znalazlFunkcje = false;
             for (std::string nazwa : listafunkcji) {
-                // ZABEZPIECZENIE: SprawdŸ czy nie wyjdziemy poza stringa
+                // ZABEZPIECZENIE: Sprawdï¿½ czy nie wyjdziemy poza stringa
                 if (i + nazwa.length() <= function.length()) {
                     if (function.substr(i, nazwa.length()) == nazwa) {
                         TokenList.push_back({ TypTokenu::FUNKCJA, 0, nazwa, OperatorDzialania::FUNKCJA });
@@ -67,7 +67,7 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
         else if (c == ')') {
             TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_P });
         }
-        // nieznany znak – ignoruj (zabezpieczenie przed @!$ itp). ps. Dzial faktycznie
+        // nieznany znak ï¿½ ignoruj (zabezpieczenie przed @!$ itp). ps. Dzial faktycznie
     }
     // zabezpieczneie przed pusta lista
     if (TokenList.empty()) {
@@ -209,7 +209,7 @@ double FunCpption::obliczRPN() {
                 else if (t.nazwa == "tg")  stos.push_back(tan(a));
                 else if (t.nazwa == "ctg") stos.push_back(1.0 / tan(a));
                 else if (t.nazwa == "pi")  stos.push_back(3.14159265358979);
-                else stos.push_back(a);  // nieznana funkcja – zwróæ argument
+                else stos.push_back(a);  // nieznana funkcja ï¿½ zwrï¿½ï¿½ argument
             }
         }
     }
@@ -257,17 +257,17 @@ FunCpption::FunCpption(std::string InputFunction, std::unordered_map<std::string
 }
 
 
-
+//zwraca nowa tablice z aktualnymi zmiennymi ?
 std::vector<std::string> FunCpption::GetFoundVariables() {
     std::vector<std::string> found;
     for (auto& t : PTokenList) {
         if (t.typ == TypTokenu::ZMIENNA) {
-            // Sprawdzamy, czy ju¿ nie dodaliœmy tej zmiennej do listy (¿eby nie by³o duplikatów)
+            // Sprawdzamy, czy juï¿½ nie dodaliï¿½my tej zmiennej do listy (ï¿½eby nie byï¿½o duplikatï¿½w)
             bool juzJest = false;
             for(auto& v : found) if(v == t.nazwa) juzJest = true;
             
             if (!juzJest) found.push_back(t.nazwa);
         }
     }
-    return found;
+    return found; //zwraca aktualna tablice zmiennych
 }

@@ -1,7 +1,7 @@
 #pragma once
 #include <iostream>
 #include <string>
-#include <algorithm>
+#include <algorithm> // po chij ?
 
 #include "GameWindow.h"
 #include "Objects/ObjectRender.h"
@@ -48,6 +48,7 @@ bool GameWindow::CheckClickedArea(float w,float h,float xpos,float ypos,int butt
 }
 
 void GameWindow::RemoveFromList(ObjectRender* obiekt) {
+	//lambda.
 	auto removeFromVector = [&](std::vector<ObjectRender*>& v) {
 		v.erase(std::remove(v.begin(), v.end(), obiekt), v.end());
 	};
@@ -195,7 +196,15 @@ void GameWindow::update() {
 			if (mapaParametrow.find(nazwaZmiennej) != mapaParametrow.end()) {
 				std::string tekst = (*it)->GetText();
 				if (!tekst.empty() && tekst != "-" && tekst != ".") {
-					entry->graf->UpdateParameter(nazwaZmiennej, atof(tekst.c_str()));
+					double nowaWartosc = atof(tekst.c_str());
+					// 2. Pobierz aktualną wartość z mapy (jeśli istnieje)
+					double staraWartosc = entry->graf->GetParameterValue(nazwaZmiennej);
+					// 3. Aktualizuj tylko wtedy, gdy wartość jest inna!
+					if (nowaWartosc != staraWartosc) {
+    					entry->graf->UpdateParameter(nazwaZmiennej, nowaWartosc);
+    					SDL_Log("Wykryto zmianę wartości, aktualizuję...");
+					}
+					//entry->graf->UpdateParameter(nazwaZmiennej, atof(tekst.c_str()));
 				}
 				++it;
 			}
@@ -209,8 +218,10 @@ void GameWindow::update() {
 
 			if (!entry->czyPoleIstnieje(nazwa)) {
 				entry->dodajDynamicznePole(nazwa, wartosc);
+				SDL_Log("Dodaje pole: ");
 			}
 		}
+
 
 		entry->graf->SetColor(atoi(entry->RGBcolors[0]->GetText().c_str()),atoi(entry->RGBcolors[1]->GetText().c_str()),atoi(entry->RGBcolors[2]->GetText().c_str()));
 

@@ -117,7 +117,7 @@ void FunctionDraw::ClearUnusedParams(std::vector<std::string> activeVars) {
 }
 
 
-
+// Okej zwraca aktywna tablice zmiennych stworzona w funkcji 
 std::vector<std::string> FunctionDraw::GetActiveVariablesFromParser() {
 	// KLUCZOWE ZABEZPIECZENIE
 	if (FunctionTypePointer == nullptr) {
@@ -133,7 +133,7 @@ std::vector<std::string> FunctionDraw::GetActiveVariablesFromParser() {
 
 void FunctionDraw::UpdateParameter(std::string name, double value) {
 	if (name == "" || name == " ") return; // Ignoruj śmieci
-
+	SDL_Log("Z moimi ludzmi spotkamy sie na Parametrze");
 	this->ParamList[name] = value;
 	this->changed = true;
 }

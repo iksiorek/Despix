@@ -9,7 +9,7 @@ private:
 	bool activeInput = false;
 	bool changed = false;
 	std::string TextValue = "";
-	std::string assignedVariable = ""; // Nazwa zmiennej, np. "a"
+	std::string assignedVariable = ""; // Nazwa zmiennej, np. "a" nazwa pola bardziej
 public:
 	bool wantsKeyboard() override { return true; } // poprawic implementacje przejmowania klawiatury
 	void setAssignedVariable(std::string var) { assignedVariable = var; }
