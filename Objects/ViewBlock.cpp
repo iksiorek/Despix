@@ -22,7 +22,7 @@ void ViewBlock::addText(const char* text, int size, int textalign, const char* f
 }
 void ViewBlock::CreateText(const char* text, int size, float xposrender, float yposrender, SDL_Color c, const char* fontpath) {
 	LTexture* texture = new LTexture(window->renderer);
-	texture->CreateTextTexture(text, 20, fontpath, c);
+	texture->CreateTextTexture(text, size, fontpath, c);
 	this->xPos = xposrender;
 	this->yPos = yposrender;
 	TextureList.push_back(texture);
@@ -33,7 +33,15 @@ void ViewBlock::addFillRectangle(float w, float h, float xpos, float ypos, SDL_C
 }
 
 void ViewBlock::rysuj() {
-	TextureList.at(0)->render(xPos, yPos);
+	try {
+		if (TextureList.empty()) {
+			throw "Brak tekstur";
+		}
+		TextureList.at(0)->render(xPos, yPos);
+	}
+	catch (const char* c) {
+		SDL_Log(c);
+	}
 }
 void ViewBlock::CreateFillRectangle(float w, float h, SDL_Color c, float xposrender, float yposrender) {
 	LTexture* texture = new LTexture(window->renderer);

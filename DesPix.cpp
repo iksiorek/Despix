@@ -16,21 +16,24 @@ void TestVoid() {
 int main(int argc, char* argv[])
 {
 	
-	GameWindow gw(1280,720,"Despix");
-	gw.InitWindow();
-	gw.SetLogicWindowSize(1280, 720);
-	gw.InitLogicWindowSize();
-	gw.SetBackgroundColor(SDL_Color(125, 125, 125));
-	gw.SetLogicAspectRatio(16, 9, 16, 9);
+	GameWindow* gw = new GameWindow(1280,720,"Despix");
+	gw->InitWindow();
+	gw->SetLogicWindowSize(1280, 720);
+	gw->InitLogicWindowSize();
+	gw->SetBackgroundColor(SDL_Color(125, 125, 125));
+	gw->SetLogicAspectRatio(16, 9, 16, 9);
 	//new Button(gw, 300, 100, 100, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "TEKST", TestVoid);
-	//new TextInputField(gw,300,80,500,250,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
-	new Grid(gw);
-	new axis(gw);
+	TextInputField* pole = new TextInputField(*gw,300,80,50,50,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
+	pole->SetObjectName("PixelSize");
+	pole->SetText(std::to_string(gw->GetPixelSize()));
+	new Grid(*gw);
+	new axis(*gw);
 	//ContainerEntry* test = new ContainerEntry(gw);
 	//new ContainerEntry(gw);
-	new ContainerEntry(gw);
-	new ContainerEntry(gw);
+	new ContainerEntry(*gw);
+	new ContainerEntry(*gw);
 
-	gw.Run();
+	gw->Run();
+	delete gw;
 	return 0;
 }

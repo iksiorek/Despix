@@ -1,85 +1,109 @@
-#pragma once	
+﻿#pragma once	
 #include "axis.h"
 #include <SDL3/SDL.h>
 #include "../GameWindow.h"
-// TO DO: Wykonac skalowanie osi i wrzucic do pieca(rysuj)
-axis::axis(GameWindow& win) : DiagramTemplate(win,0)
-{
-	sizeWidth = window->GetLogicWidth();
-	sizeHeight = window->GetLogicHeight();
-	PixelSize = window->GetPixelSize();
-	scaleDiagram = window->GetXscale();
-	xPos = 0;
-	yPos = 0;
-	float const centerY = sizeHeight / 2;
-	float const centerX = sizeWidth / 2;
-	//tworzenie osi Y z odpowiednia skala(zadzialaj pls od strzala)
-	LTexture* texture = new LTexture(window->renderer);
-	texture->CreateTexture(PixelSize * 6, sizeHeight);
-	texture->ClearTexture();
-	texture->CreateFillRectangleToTexture(PixelSize, sizeHeight, SDL_Color(0, 0, 0, 255), PixelSize, 0);
-	// totalny benger petla.
-	for (int i = 0; i < centerY + 5; i = i + PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
-		if (((i / PixelSize) % scaleDiagram) == 0) {
-			texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerY + i - (PixelSize / 2));
-			texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), 0, centerY - i - (PixelSize / 2));
-			// ale bedzie rizz jak to zadziala taki tuff bede.
-		}
-	}
-	texture->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 128, 0, 255), 0, centerY - (PixelSize / 2));
-	TextureList.push_back(texture); // GUWNO ORZYLO od strzala.
-
-
-
-	texture = nullptr;
-	//tworzenie osi X z odpowiednia skala(zadzialaj pls od strzala)
-	texture = new LTexture(window->renderer);
-	texture->CreateTexture(sizeWidth, PixelSize * 3);
-	texture->ClearTexture();
-	texture->CreateFillRectangleToTexture(sizeWidth, PixelSize, SDL_Color(0, 0, 0, 255), 0, PixelSize);
-	// totalny benger petla.
-	for (int i = 0; i < centerX + 5; i = i + PixelSize) { // dodane +5 NA PEWNO wyrenderowal cala oske
-		if (((i / PixelSize) % scaleDiagram) == 0) {
-			texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), centerX + i - (PixelSize / 2), 0);
-			texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), centerX - i - (PixelSize / 2), 0);
-			// ale bedzie rizz jak to zadziala taki tuff bede.
-		}
-	}
-	texture->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 128, 0, 255), centerX - (PixelSize / 2), 0);
-	TextureList.push_back(texture); // GUWNO ORZYLO od strzala.
-
+// TO DO: ZMIENIC SIZEWIDTH I SIZEHEIGHT
+axis::axis(GameWindow& win) : DiagramTemplate(win, 0) {
+    sizeWidth = window->GetLogicWidth();
+    sizeHeight = window->GetLogicHeight();
+    xPos = 0;
+    yPos = 0;
+    oldPixelSize = window->GetPixelSize();
+    oldScale = static_cast<int>(window->GetXscale());
+    LTexture* textureY = new LTexture(window->renderer);
+    textureY->CreateTexture(sizeWidth, sizeHeight);
+    textureY->ClearTexture();
+    TextureList.push_back(textureY);
+    LTexture* textureX = new LTexture(window->renderer);
+    textureX->CreateTexture(sizeWidth, sizeHeight);
+    textureX->ClearTexture();
+    TextureList.push_back(textureX);
 }
 
-
-// wez Rozmiar w tym wypadku okna najwyzej zmienie to na reczne dodawnaie zobacz jak.
 void axis::rysuj() {
+    
+    PixelSize = window->GetPixelSize();
+    scaleDiagram = static_cast<int>(window->GetXscale());
+    if (PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+        oldPixelSize = PixelSize;
+        oldScale = scaleDiagram;
+        changed = true;
+        SDL_Log("ZMIENIONO Klatke lub skale AXIS");
+    }
+    if (changed) {
+        float cx = sizeWidth / 2.0f;
+        float cy = sizeHeight / 2.0f;
+        int step = scaleDiagram * PixelSize;
+        // --- Os Y ---
+        TextureList.at(0)->ClearTexture();
+        TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, sizeHeight,
+            SDL_Color(0, 0, 0, 255), cx - PixelSize / 2, 0);
+        for (int i = step; i < cy + 5; i += step) {
+            TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
+                SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
+                cy + i - PixelSize / 2.0f);
+            TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
+                SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
+                cy - i - PixelSize / 2.0f);
+        }
+        TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
+            SDL_Color(0, 128, 0, 255), cx - PixelSize * 1.5f,
+            cy - PixelSize / 2.0f);
+        // --- Os X ---
+        TextureList.at(1)->ClearTexture();
+        TextureList.at(1)->CreateFillRectangleToTexture(sizeWidth, PixelSize,
+            SDL_Color(0, 0, 0, 255), 0, cy - PixelSize / 2.0f);
+        for (int i = step; i < cx + 5; i += step) {
+            TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
+                SDL_Color(0, 0, 0, 255), cx + i - PixelSize / 2.0f,
+                cy - PixelSize * 1.5f);
+            TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
+                SDL_Color(0, 0, 0, 255), cx - i - PixelSize / 2.0f,
+                cy - PixelSize * 1.5f);
+        }
+        TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
+            SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f,
+            cy - PixelSize * 1.5f);
+        // --- Etykiety  ---
+        for (auto& l : labels) { 
+            l.tex->destroy(); delete l.tex; 
+        }
+        labels.clear();
 
-
-
-
-
-
-	/*
-	for (auto& obj : TextureList) {
-		//wez sie wyrenderuj na srodku pls.
-		float renderpos = (sizeWidth / 2.0f) - (PixelSize * 3.0f / 2.0f);
-		obj->render(renderpos, 0);
-
-	}
-	*/
-	float renderpos_x = (sizeWidth / 2.0f) - (PixelSize * 3.0f / 2.0f);
-	TextureList.at(0)->render(renderpos_x, 0);
-
-	float renderpos_y = (sizeHeight / 2.0f) - (PixelSize * 3.0f / 2.0f);
-	TextureList.at(1)->render(0, renderpos_y);
+        for (int i = step; i < cx + 5; i += step) {
+            int val = i / step;
+            // X  prawo
+            LTexture* t = new LTexture(window->renderer);
+            t->CreateTextTexture(std::to_string(val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", {0,0,0,255});
+            labels.push_back({ t, cx + i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
+            // X  lewo
+            t = new LTexture(window->renderer);
+            t->CreateTextTexture(std::to_string(-val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+            labels.push_back({ t, cx - i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
+        }
+        for (int i = step; i < cy + 5; i += step) {
+            int val = i / step;
+            // Y dół (screen +Y = math -Y)
+            LTexture* t = new LTexture(window->renderer);
+            t->CreateTextTexture(std::to_string(-val).c_str() , 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+            labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
+                cy + i - t->getHeight() / 2.0f });
+            // Y  góra
+            t = new LTexture(window->renderer);
+            t->CreateTextTexture(std::to_string(val).c_str() , 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+            labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
+                cy - i - t->getHeight() / 2.0f });
+        }
+        changed = false;
+    }
+    TextureList.at(0)->render(0, 0);
+    TextureList.at(1)->render(0, 0);
+    for (auto& l : labels) l.tex->render(l.x, l.y);
+    
 }
 
-axis::~axis()
-{
-	/*
-	for (auto& obj : TextureList) {
-		obj->destroy();
-		delete obj;
-	}
-	*/
+
+axis::~axis() {
+    for (auto& l : labels) { l.tex->destroy(); delete l.tex; }
+    labels.clear();
 }

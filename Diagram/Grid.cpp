@@ -2,7 +2,7 @@
 #include "../GameWindow.h"
 #include "Grid.h"
 
-
+// ZMIENIC SIZEWIDTH I SIZEHEIGHT
 Grid::Grid(GameWindow& w) : DiagramTemplate(w,0) {
 	sizeWidth = window->GetLogicWidth();
 	sizeHeight = window->GetLogicHeight();
@@ -17,7 +17,19 @@ Grid::Grid(GameWindow& w) : DiagramTemplate(w,0) {
 	texture->ClearTexture();
 	TextureList.push_back(texture);
 }
+
+
 void Grid::rysuj() {
+
+	PixelSize = window->GetPixelSize();
+	scaleDiagram = window->GetXscale();
+	if (PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+		oldPixelSize = PixelSize;
+		oldScale = scaleDiagram;
+		changed = true;
+		SDL_Log("ZMIENIONO Klatke lub skale GRID");
+	}
+	if(changed){
 	TextureList.at(0)->ClearTexture();
 	float centerY = sizeHeight / 2;
 	float centerX = sizeWidth / 2;
@@ -33,8 +45,10 @@ void Grid::rysuj() {
 			}
 		}
 	}
-
+	changed = false;
+	}
 	TextureList.at(0)->render(xPos, yPos);
+
 }
 
 Grid::~Grid() {

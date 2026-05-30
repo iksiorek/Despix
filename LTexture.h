@@ -24,7 +24,7 @@ public:
     void SetButtonText(const char* txt);
     void CreateTexture(int w, int h);
     //to sa potrzebne wszystkie funkcje by zrobic  kazdy element xD.
-
+    void SetTexttoTexturePosition(std::string text, int sizetext, float xpos, float ypos, SDL_Color kolor = { 0,0,0,255 }, const char* fontpath = "assets/fonts/minecraftia.ttf");
     void CreateTextTexture(const char* text, int size, const char* fontpath = "assets/fonts/minecraftia.ttf", SDL_Color c = { 0,0,0,255 });
     void SetRender(SDL_Renderer* r);
     int SetTexttoTexture(const char* text, int size, int textalign = 0, const char* fontpath = "assets/fonts/minecraftia.ttf", SDL_Color c = { 0,0,0,255 });
@@ -46,7 +46,6 @@ private:
     //Contains texture data
     SDL_Texture* mTexture;
     SDL_Renderer* gRenderer;
-
 
     //Texture dimensions
     int mWidth;

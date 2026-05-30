@@ -67,11 +67,12 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float x
 // textalign: 0 -> center; 1 -> left 2 -> right; default -> center
 int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const char* fontpath, SDL_Color c) {
     SDL_SetRenderTarget(gRenderer, mTexture);
+    SDL_Log("SetTexttoTexture: text='%s' size=%d", text, size);
     if (text == "") {
         return 0;
         SDL_Log("Text is null");
     }
-    TTF_Init();
+    
     TTF_Font* font = TTF_OpenFont(fontpath, size);
     if (!font) {
         SDL_Log("Font is not loaded");
@@ -117,13 +118,13 @@ SDL_Texture* LTexture::GetTexture() const {
 //TO DO: zabezpieczyc przed ""(Null)
 void LTexture::CreateTextTexture(const char* text, int size, const char* fontpath, SDL_Color c) {
     destroy();
-    TTF_Init();
     //SDL_SetRenderTarget(gRenderer, nullptr);
     TTF_Font* font = TTF_OpenFont(fontpath, size);
     if (!font) {
         SDL_Log("Font is not loaded");
        
     }
+    
 
     SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text, 0, c);
     if (!TextSurface) {
@@ -132,6 +133,7 @@ void LTexture::CreateTextTexture(const char* text, int size, const char* fontpat
     mWidth = TextSurface->w;
     mHeight = TextSurface->h;
     mTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
+
     SDL_DestroySurface(TextSurface);
     TTF_CloseFont(font);
 }
@@ -194,6 +196,34 @@ int LTexture::getHeight()
 bool LTexture::isLoaded()
 {
     return mTexture != nullptr;
+}
+
+void LTexture::SetTexttoTexturePosition(std::string text, int sizetext, float xpos, float ypos, SDL_Color kolor, const char* fontpath) {
+    SDL_SetRenderTarget(gRenderer, mTexture);
+
+    TTF_Font* font = TTF_OpenFont(fontpath, sizetext);
+    if (!font) {
+        SDL_Log("Font is not loaded");
+    }
+
+    SDL_Surface* TextSurface = TTF_RenderText_Solid(font, text.c_str(), 0, kolor);
+    /*
+    if (!TextSurface) {
+        TextSurface = TTF_RenderText_Solid(font, " ", 0, kolor);
+    }
+    */
+    SDL_FRect rect;
+    rect.x = xpos;
+    rect.y = ypos;
+    rect.w = TextSurface->w;
+    rect.h = TextSurface->h;
+    SDL_Texture* TextTexture = SDL_CreateTextureFromSurface(gRenderer, TextSurface);
+    SDL_DestroySurface(TextSurface);
+    TTF_CloseFont(font);
+    SDL_RenderTexture(gRenderer, TextTexture, nullptr, &rect);
+    SDL_DestroyTexture(TextTexture);
+    SDL_SetRenderDrawBlendMode(gRenderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderTarget(gRenderer, nullptr);
 }
 
 void LTexture::render(float x, float y)

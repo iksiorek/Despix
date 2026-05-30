@@ -8,6 +8,9 @@ protected:
 	int PixelSize = 1;
 	float renderposX = 0;
 	float renderposY = 0;
+	bool changed = true;
+	int oldPixelSize = 0;
+	int oldScale = 0;
 public:
 	DiagramTemplate(GameWindow& win, int warstwa) :ObjectRender(win, warstwa) {
 

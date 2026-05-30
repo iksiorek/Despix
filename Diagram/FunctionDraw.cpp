@@ -34,7 +34,15 @@ void FunctionDraw::rysuj() {
 		changed = true;
 	} // chyba na to mialem kiedys inny pomysl ? wtf ?
 	*/
-	if (changed && FunctionString != " " && !(FunctionString.empty())) {
+	PixelSize = window->GetPixelSize();
+	scaleDiagram = window->GetXscale();
+
+	if ((changed && FunctionString != " " && !(FunctionString.empty())) || PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+		oldPixelSize = PixelSize;
+		oldScale = scaleDiagram;
+		renderposX = sizeWidth / 2 - PixelSize / 2;
+		renderposY = sizeHeight / 2 - PixelSize / 2;
+		SDL_Log("ZMIENIONO Klatke lub skale FUNCTIODRAW");
 		TextureList.at(0)->ClearTexture();
 		if (FunctionTypePointer != nullptr) {
 			delete FunctionTypePointer;
@@ -140,6 +148,7 @@ void FunctionDraw::UpdateParameter(std::string name, double value) {
 
 FunctionDraw::~FunctionDraw()
 {
+	delete FunctionTypePointer;
 	/*
 	for (auto& obj : TextureList) {
 		obj->destroy();

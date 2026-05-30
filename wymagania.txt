@@ -1,0 +1,23 @@
+1 Deklaracja i definicja klasy. Metody składowe i statyczne klasy.
+
+2 Konstruktor i destruktor klasy. Przeciążanie konstruktorów i ich rodzaje.
+
+3 Dziedziczenie i hierarchia klas.
+
+4 Klasy zagnieżdżone (wewnętrzne).
+
+5 Klasy i funkcje wirtualne.
+
+6 Polimorfizm i klasy abstrakcyjne.
+
+7 Pojęcie interfejsu
+
+8 Strumienie i pliki.
+
+9 Operacje wejścia/wyjścia i obsługa wyjątków.
+
+10 Typy generyczne funkcji i klas.
+
+11 Kolekcje
+
+12 Przykładowe wzorce programistyczne (Repository, IoC)
