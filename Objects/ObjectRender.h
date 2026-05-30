@@ -3,9 +3,12 @@
 #include <vector>
 #include <SDL3/SDL.h>
 #include "../LTexture.h"
+#include <string>
 class GameWindow;
 
 class ObjectRender {
+private:
+	std::string ObjectName = " ";
 protected:
 	std::vector<LTexture*> TextureList;
 	GameWindow* window = nullptr;
@@ -15,6 +18,12 @@ protected:
 	float sizeHeight = 0;
 	int TargetTexture = 0;
 public:
+	void SetObjectName(std::string Name) {
+		ObjectName = Name;
+	}
+	std::string GetObjectName() const{
+		return ObjectName;
+	}
 	float GetWidth() {
 		return sizeWidth;
 	}

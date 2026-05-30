@@ -69,7 +69,7 @@ int GameWindow::InitWindow()
 		SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
-
+	TTF_Init();
 	return SDL_APP_CONTINUE;
 }
 int GameWindow::InitLogicWindowSize() {
@@ -84,10 +84,50 @@ int GameWindow::InitLogicWindowSize() {
 		}
 	}
 }
-GameWindow::~GameWindow() {
-	for (auto& obj : warstwa0) {
-		delete obj;  // ale pamiec lubi wolmo spierdalac.
+
+void GameWindow::RemoveContainerEntry(ContainerEntry* entry) {
+	auto& v = ContainterList;
+	v.erase(std::remove(v.begin(), v.end(), entry), v.end());
+}
+
+void GameWindow::RemoveContainerContents(ContainerEntry* entry) {
+	auto removeFrom = [](std::vector<ObjectRender*>& v, ObjectRender* obj) {
+		v.erase(std::remove(v.begin(), v.end(), obj), v.end());
+		};
+	removeFrom(warstwa1, entry->graf);
+	removeFrom(warstwa2, entry->tlo);
+	removeFrom(warstwa2, entry->InputFunction);
+	removeFrom(warstwa2, entry->ColorFunctionBlock);
+	for (auto* v : entry->variableInputs)     removeFrom(warstwa2, v);
+	for (auto* v : entry->TextBlockVariables)  removeFrom(warstwa2, v);
+	for (auto* v : entry->RGBcolors)          removeFrom(warstwa2, v);
+	removeFrom(warstwa2, entry);  // sam container
+	RemoveContainerEntry(entry);  // z ContainterList
+}
+void GameWindow::AddContainerEntry(GameWindow& w) {
+	if (w.ContainterList.size() < 5) {
+		new ContainerEntry(w);
 	}
+}
+void GameWindow::DeleteContainerEntry(GameWindow& w) {
+	w.ContainterList.end();
+}
+
+GameWindow::~GameWindow() {
+	auto kopia0 = warstwa0;   // kopia wskaźników
+	auto kopia1 = warstwa1;
+	auto kopia2 = warstwa2;
+
+	// UGA BUGA czyszczenie 
+	warstwa0.clear();  
+	warstwa1.clear();
+	warstwa2.clear();
+	ContainterList.clear();
+
+	for (auto* obj : kopia0) delete obj;  // potem warstwy
+	for (auto* obj : kopia1) delete obj;
+	for (auto* obj : kopia2) delete obj;
+
 	TTF_Quit();
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
@@ -181,9 +221,9 @@ void GameWindow::update() {
 	for (auto& cb : updateVoid) {
 		cb();
 	}
+
 	for (auto& entry : ContainterList) {
 		entry->graf->SetStringFunction(entry->InputFunction->GetText());
-
 		// 2. Pobranie zmiennych z parsera
 		std::vector<std::string> wykryteZmienne = entry->graf->GetActiveVariablesFromParser();
 		entry->graf->ClearUnusedParams(wykryteZmienne);
@@ -204,20 +244,23 @@ void GameWindow::update() {
     					entry->graf->UpdateParameter(nazwaZmiennej, nowaWartosc);
     					SDL_Log("Wykryto zmianę wartości, aktualizuję...");
 					}
-					//entry->graf->UpdateParameter(nazwaZmiennej, atof(tekst.c_str()));
 				}
 				++it;
 			}
 			else {
 				delete (*it);
+				entry->SubTractOffset();
 				it = entry->variableInputs.erase(it);
+				delete (entry->TextBlockVariables.back());
+				entry->TextBlockVariables.pop_back();
 			}
 		}
 		for (auto const& [nazwa, wartosc] : mapaParametrow) {
 			if (nazwa == "x") continue;
 
-			if (!entry->czyPoleIstnieje(nazwa)) {
+			if (!entry->czyPoleIstnieje(nazwa) && entry->variableInputs.size() <= 5) { // jako tako dziala
 				entry->dodajDynamicznePole(nazwa, wartosc);
+				entry->AddOffset();
 				SDL_Log("Dodaje pole: ");
 			}
 		}
@@ -229,6 +272,17 @@ void GameWindow::update() {
 			entry->ColorFunctionBlock->addFillRectangle(entry->ColorFunctionBlock->GetWidth() - 2 * entry->GetBorder(),entry->ColorFunctionBlock->GetHeight() - 2 * entry->GetBorder(),entry->GetBorder(), entry->GetBorder(), entry->graf->GetColor());
 		}
 	}
+	for (auto& obj : warstwa2) {
+		if (obj->GetObjectName() == "PixelSize") {
+			TextInputField* field = dynamic_cast<TextInputField*>(obj); // zapomnialem o rzutowaniu gdzie ma sens
+			if (field) {
+				if (std::atoi(field->GetText().c_str()) != GetPixelSize() && std::atoi(field->GetText().c_str()) != 0) {
+					SetPixelSize(std::atoi(field->GetText().c_str()));
+				}
+			}
+		}
+	}
+
 }
 
 void GameWindow::Run() {

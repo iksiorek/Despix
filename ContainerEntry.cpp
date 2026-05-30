@@ -5,6 +5,14 @@
 #include "Diagram/FunctionDraw.h"
 #include "Objects/ViewBlock.h"
 
+void ContainerEntry::DodajTekst(std::string text,int fontsize, float xpos, float ypos,SDL_Color c) {
+    SDL_Log("Dodaje Tekst");
+    ViewBlock* ObjectPointer = new ViewBlock(*window);
+    ObjectPointer->CreateText(text.c_str(), fontsize, xpos, ypos,c);
+    TextBlockVariables.push_back(ObjectPointer);
+}
+
+
 ContainerEntry::ContainerEntry(GameWindow& w) : ObjectRender(w, 2){
 	tlo = new ViewBlock(w);
 	sizeWidth = w.GetLogicWidth();
@@ -23,43 +31,11 @@ ContainerEntry::ContainerEntry(GameWindow& w) : ObjectRender(w, 2){
 	ColorFunctionBlock = new ViewBlock(w); // dlaczego wywala error poza tablica ? Zwiazne z tym ze "tekstura" jest pusta trzeba sie temu przyjrzeć
 	ColorFunctionBlock->CreateFillRectangle(100,50, SDL_Color(0, 0, 0),50,yPos+25);
 	ColorFunctionBlock->addFillRectangle(ColorFunctionBlock->GetWidth() - 2 * border, ColorFunctionBlock->GetHeight() - 2 * border, border, border, SDL_Color(255, 255, 0));
-	//InputFunction->SetText("a*(x^2)+b");
-
 
 	for(int i=0;i<3;i++){
 		RGBcolors.push_back(new TextInputField(w, 60, 50, 200+gap*i, yPos, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), border));
 	}
 	w.AddContainerEntry(this);
-}
-
-void ContainerEntry::syncVariables(GameWindow& w) {
-    // Pobieramy mapę parametrów z grafu (Szefa)
-    auto& params = graf->GetFunctionVariablesList();
-
-    // Sprawdzamy, czy każda zmienna z mapy ma swoje pole
-    for (auto const& [name, value] : params) {
-
-        // Pomiń 'x', bo x nie potrzebuje pola tekstowego (jest zmienną wykresu)
-        if (name == "x") continue;
-
-        // Szukamy, czy nazwa zmiennej jest już na naszej liście
-        bool exists = false;
-        for (const auto& existingName : variableNames) {
-            if (existingName == name) { exists = true; break; }
-        }
-
-        if (!exists) {
-            // Tworzymy nowe pole dla nowej zmiennej
-            // Ustawiamy je np. obok pól RGB lub poniżej (yPos + offset)
-            int offset = variableInputs.size() * 70;
-            TextInputField* newVar = new TextInputField(w, 60, 50, 450 + offset, yPos + 25,
-                SDL_Color(200, 200, 255, 255), SDL_Color(0, 0, 0, 255), border);
-
-            newVar->SetText("1"); // Domyślna wartość
-            variableInputs.push_back(newVar);
-            variableNames.push_back(name);
-        }
-    }
 }
 
 bool ContainerEntry::czyPoleIstnieje(std::string nazwa) {
@@ -68,20 +44,42 @@ bool ContainerEntry::czyPoleIstnieje(std::string nazwa) {
     }
     return false;
 }
-
+void ContainerEntry::AddOffset() {
+    xoffset = xoffset + offsetValue;
+    VariablePosition += offsetValue;
+}
+void ContainerEntry::SubTractOffset() {
+    if (xoffset == 0) {
+        xoffset = 0;
+    }
+    else {
+        xoffset = xoffset - offsetValue;
+    }
+    if (VariablePosition == 0) {
+        VariablePosition = 0;
+    }
+    else {
+        VariablePosition -= offsetValue;
+    }
+}
 void ContainerEntry::dodajDynamicznePole(std::string nazwa, double wartosc) {
     // Obliczamy pozycję: yPos to góra kontenera, dodajemy margines
-    int offset = variableInputs.size() * 60;
-    TextInputField* nowe = new TextInputField(*window, 60, 40, 1150, yPos + 10 + offset,
-        SDL_Color{ 255,255,255,255 }, SDL_Color{ 0,0,0,255 }, 2);
+    //int xoffset = variableInputs.size() * (50 + 30);
+    if (static_cast<int>(VariablePosition) % (offsetValue*3) == 0 || VariablePosition == 0) {
+        yoffset = ((VariablePosition/3)/1.5);
+        xoffset = 0;
+    }
+    SDL_Log("Stworzono NOWE pole");
+    DodajTekst(nazwa, 20, 550 + xoffset-25, yPos + 12 + yoffset); // gumno nie dziala >:( edit: gumno dziala :)
 
-    nowe->setAssignedVariable(nazwa); // Musisz dodać tę metodę do TextInputField!
-    nowe->SetText(std::to_string((int)wartosc));
-    variableInputs.push_back(nowe);
+	TextInputField* nowe = new TextInputField(*window, 40, 40, 550 + xoffset, yPos + 7 + yoffset,
+		SDL_Color{ 255,255,255,255 }, SDL_Color{ 0,0,0,255 }, border);
+
+	nowe->setAssignedVariable(nazwa); 
+	nowe->SetText(std::to_string((int)wartosc));
+	variableInputs.push_back(nowe);
 }
 
 ContainerEntry::~ContainerEntry(){
-	// dodac usuwanie elementow ?
-
-
+    window->RemoveContainerContents(this);
 }
