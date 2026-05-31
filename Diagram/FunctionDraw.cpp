@@ -6,14 +6,14 @@
 
 FunctionDraw::FunctionDraw(GameWindow& w) : DiagramTemplate(w,1)
 {
-	sizeWidth = window->GetLogicWidth();
-	sizeHeight = window->GetLogicHeight();
+	sizeWidth = window->GetViewPortWidth();
+	sizeHeight = window->GetViewPortHeight();
 	PixelSize = window->GetPixelSize();
 	scaleDiagram = window->GetXscale(); // kiedys dodac skalowanie po osi Y
 	xPos = 0;
 	yPos = 0;
-	renderposX = sizeWidth / 2 - PixelSize / 2;
-	renderposY = sizeHeight / 2 - PixelSize / 2;
+	renderposX = sizeWidth / 2 - PixelSize / 2 + window->GetPanX();
+	renderposY = sizeHeight / 2 - PixelSize / 2 + window->GetPanY();
 	LTexture* texture = new LTexture(window->renderer);
 	texture->CreateTexture(sizeWidth, sizeHeight);
 	texture->ClearTexture();
@@ -37,11 +37,11 @@ void FunctionDraw::rysuj() {
 	PixelSize = window->GetPixelSize();
 	scaleDiagram = window->GetXscale();
 
-	if ((changed && FunctionString != " " && !(FunctionString.empty())) || PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+	if ((changed && FunctionString != " " && !(FunctionString.empty())) || PixelSize != oldPixelSize || scaleDiagram != oldScale || CheckPanChange(window)) {
 		oldPixelSize = PixelSize;
 		oldScale = scaleDiagram;
-		renderposX = sizeWidth / 2 - PixelSize / 2;
-		renderposY = sizeHeight / 2 - PixelSize / 2;
+		renderposX = sizeWidth / 2 - PixelSize / 2 + window->GetPanX();
+		renderposY = sizeHeight / 2 - PixelSize / 2 + window->GetPanY();
 		SDL_Log("ZMIENIONO Klatke lub skale FUNCTIODRAW");
 		TextureList.at(0)->ClearTexture();
 		if (FunctionTypePointer != nullptr) {

@@ -2,10 +2,9 @@
 #include "axis.h"
 #include <SDL3/SDL.h>
 #include "../GameWindow.h"
-// TO DO: ZMIENIC SIZEWIDTH I SIZEHEIGHT
 axis::axis(GameWindow& win) : DiagramTemplate(win, 0) {
-    sizeWidth = window->GetLogicWidth();
-    sizeHeight = window->GetLogicHeight();
+    sizeWidth = window->GetViewPortWidth();
+    sizeHeight = window->GetViewPortHeight();
     xPos = 0;
     yPos = 0;
     oldPixelSize = window->GetPixelSize();
@@ -24,15 +23,16 @@ void axis::rysuj() {
     
     PixelSize = window->GetPixelSize();
     scaleDiagram = static_cast<int>(window->GetXscale());
-    if (PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+
+    if (PixelSize != oldPixelSize || scaleDiagram != oldScale || CheckPanChange(window)) {
         oldPixelSize = PixelSize;
         oldScale = scaleDiagram;
         changed = true;
         SDL_Log("ZMIENIONO Klatke lub skale AXIS");
     }
     if (changed) {
-        float cx = sizeWidth / 2.0f;
-        float cy = sizeHeight / 2.0f;
+        float cx = sizeWidth / 2.0f + window->GetPanX();
+        float cy = sizeHeight / 2.0f + window->GetPanY();
         int step = scaleDiagram * PixelSize;
         // --- Os Y ---
         TextureList.at(0)->ClearTexture();
@@ -68,6 +68,13 @@ void axis::rysuj() {
                 SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f,
                 cy - PixelSize * 1.5f);
         }
+
+        auto inBounds = [&](float x, float y, LTexture* t) {
+            return x >= 0 && y >= 0 &&
+                x + t->getWidth() <= sizeWidth &&
+                y + t->getHeight() <= sizeHeight;
+            };
+
         // --- Etykiety  ---
         for (auto& l : labels) { 
             l.tex->destroy(); delete l.tex; 

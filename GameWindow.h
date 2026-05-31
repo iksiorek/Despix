@@ -50,11 +50,18 @@ protected:
 		int Pixelsize = 10;
 		float width = 0;
 		float height = 0;
+		float panX = 0;
+		float panY = 0;
+		bool dragging = false;
 	}ViewScale;
 public:
 	int GetContainerListLength() const{
 		return ContainterList.size();
 	}
+	float GetPanX() { return ViewScale.panX; }
+	float GetPanY() { return ViewScale.panY; }
+	float GetViewPortWidth() { return ViewScale.width; }
+	float GetViewPortHeight() { return ViewScale.height; }
 	float logicY = 0;
 	float logicX = 0;
 	float deltaTime = 0;

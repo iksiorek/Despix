@@ -1,6 +1,8 @@
 #pragma once	
 #include <SDL3/SDL.h>
 #include "../Objects/ObjectRender.h"
+#include "../GameWindow.h"
+class GameWindow;
 class DiagramTemplate : public ObjectRender
 {
 protected:
@@ -11,10 +13,19 @@ protected:
 	bool changed = true;
 	int oldPixelSize = 0;
 	int oldScale = 0;
+	float oldPanX = 0, oldPanY = 0;
 public:
 	DiagramTemplate(GameWindow& win, int warstwa) :ObjectRender(win, warstwa) {
 
 	}
+	bool CheckPanChange(GameWindow* w) {
+		float px = w->GetPanX(), py = w->GetPanY();
+		if (px != oldPanX || py != oldPanY) {
+			oldPanX = px; oldPanY = py; return true;
+		}
+		return false;
+	}
+
 	virtual ~DiagramTemplate() {};
 	// ustawia "kwadrat" rysowania czyli 1 [j] = kwadratowi 5x5 przykladowo.
 	void SetPixelSize(int n) {

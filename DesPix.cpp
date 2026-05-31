@@ -22,7 +22,7 @@ int main(int argc, char* argv[])
 	gw->InitLogicWindowSize();
 	gw->SetBackgroundColor(SDL_Color(125, 125, 125));
 	gw->SetLogicAspectRatio(16, 9, 16, 9);
-	gw->SetWidthHeight(gw->GetLogicWidth(), gw->GetLogicHeight());
+	gw->SetWidthHeight(gw->GetLogicWidth(), gw->GetLogicHeight()/2);
 	auto DodajBlok = [gw]() {
 		gw->AddContainerEntry();
 		};

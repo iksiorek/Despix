@@ -4,13 +4,13 @@
 
 // ZMIENIC SIZEWIDTH I SIZEHEIGHT
 Grid::Grid(GameWindow& w) : DiagramTemplate(w,0) {
-	sizeWidth = window->GetLogicWidth();
-	sizeHeight = window->GetLogicHeight();
+	sizeWidth = window->GetViewPortWidth();
+	sizeHeight = window->GetViewPortHeight();
 	PixelSize = window->GetPixelSize();
 	scaleDiagram = window->GetXscale();
 	xPos = 0;
 	yPos = 0;
-	renderposX = sizeWidth / 2 - PixelSize / 2;
+	renderposX = sizeWidth / 2 - PixelSize / 2 + window->GetPanX();
 	renderposY = sizeHeight / 2 - PixelSize / 2;
 	LTexture* texture = new LTexture(window->renderer);
 	texture->CreateTexture(sizeWidth, sizeHeight);
@@ -23,7 +23,7 @@ void Grid::rysuj() {
 
 	PixelSize = window->GetPixelSize();
 	scaleDiagram = window->GetXscale();
-	if (PixelSize != oldPixelSize || scaleDiagram != oldScale) {
+	if (PixelSize != oldPixelSize || scaleDiagram != oldScale || CheckPanChange(window)) {
 		oldPixelSize = PixelSize;
 		oldScale = scaleDiagram;
 		changed = true;
@@ -31,8 +31,8 @@ void Grid::rysuj() {
 	}
 	if(changed){
 	TextureList.at(0)->ClearTexture();
-	float centerY = sizeHeight / 2;
-	float centerX = sizeWidth / 2;
+	float centerY = sizeHeight / 2 + window->GetPanY();
+	float centerX = sizeWidth / 2 + window->GetPanX();
 	if(scaleDiagram > 1){
 	for (int i = 0; i < centerY + 5; i += PixelSize) {
 		if (((i / PixelSize) % scaleDiagram) == 0) {

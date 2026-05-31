@@ -69,6 +69,7 @@ int GameWindow::InitWindow()
 		return SDL_APP_FAILURE;
 	}
 	TTF_Init();
+	//SDL_SetRenderVSync(renderer, true);
 	return SDL_APP_CONTINUE;
 }
 int GameWindow::InitLogicWindowSize() {
@@ -175,6 +176,10 @@ void GameWindow::eventLoop() {
 			if (event.type == SDL_EVENT_MOUSE_MOTION) {
 				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &logicX, &logicY);
 				SDL_RenderCoordinatesFromWindow(renderer, event.button.x, event.button.y, &maus.xposition, &maus.yposition);
+				if (ViewScale.dragging) {
+					ViewScale.panX += event.motion.xrel;
+					ViewScale.panY += event.motion.yrel;
+				}
 			}
 		else
 			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
@@ -183,12 +188,17 @@ void GameWindow::eventLoop() {
 				maus.clicked_x = maus.xposition;
 				maus.clicked_y = maus.yposition;
 				maus.button = event.button.button;
-
+				if (event.button.button == 1) {
+					if (CheckArea(ViewScale.width, ViewScale.height, 0, 0, maus.xposition, maus.yposition)) {
+						ViewScale.dragging = true;
+					}
+				}
 			}
 		else
 			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 				MouseClicked = 0;
 				maus.clicked = false;
+				ViewScale.dragging = false;
 				maus.button = event.button.button;
 			}
 		else
@@ -284,5 +294,6 @@ void GameWindow::Run() {
 		update();
 		eventLoop();
 		renderWindow();
+		SDL_Delay(20);
 	}
 }
