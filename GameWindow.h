@@ -126,8 +126,8 @@ public:
 			break;
 		}
 	}
-	void AddContainerEntry(GameWindow& w);
-	void DeleteContainerEntry(GameWindow& w);
+	void AddContainerEntry();
+	void DeleteContainerEntry();
 	void RemoveContainerContents(ContainerEntry* entry);
 	void RemoveContainerEntry(ContainerEntry* entry);
 	void Run();

@@ -33,6 +33,7 @@ void Grid::rysuj() {
 	TextureList.at(0)->ClearTexture();
 	float centerY = sizeHeight / 2;
 	float centerX = sizeWidth / 2;
+	if(scaleDiagram > 1){
 	for (int i = 0; i < centerY + 5; i += PixelSize) {
 		if (((i / PixelSize) % scaleDiagram) == 0) {
 			for (int j = 0; j < centerX + 5; j += PixelSize) {
@@ -44,6 +45,7 @@ void Grid::rysuj() {
 				}
 			}
 		}
+	}
 	}
 	changed = false;
 	}

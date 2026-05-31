@@ -22,7 +22,16 @@ int main(int argc, char* argv[])
 	gw->InitLogicWindowSize();
 	gw->SetBackgroundColor(SDL_Color(125, 125, 125));
 	gw->SetLogicAspectRatio(16, 9, 16, 9);
-	//new Button(gw, 300, 100, 100, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "TEKST", TestVoid);
+	gw->SetWidthHeight(gw->GetLogicWidth(), gw->GetLogicHeight());
+	auto DodajBlok = [gw]() {
+		gw->AddContainerEntry();
+		};
+	auto UsunBlok = [gw]() {
+		gw->DeleteContainerEntry();
+		};
+
+	new Button(*gw, 300, 100, 100, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "DODAJ", DodajBlok);
+	new Button(*gw, 200, 80, 500, 100, SDL_Color{ 255,0,0,255 }, SDL_Color{ 0,0,0,255 }, 8, "USUN", UsunBlok);
 	TextInputField* pole = new TextInputField(*gw,300,80,50,50,SDL_Color(255,255,255,255),SDL_Color(0,0,0,255),5);
 	pole->SetObjectName("PixelSize");
 	pole->SetText(std::to_string(gw->GetPixelSize()));
@@ -31,7 +40,7 @@ int main(int argc, char* argv[])
 	//ContainerEntry* test = new ContainerEntry(gw);
 	//new ContainerEntry(gw);
 	new ContainerEntry(*gw);
-	new ContainerEntry(*gw);
+	//new ContainerEntry(*gw);
 
 	gw->Run();
 	delete gw;

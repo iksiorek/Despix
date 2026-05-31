@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <functional>
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -40,8 +41,8 @@ void Button::handleEvent(SDL_Event& ev) {
 	}
 }
 
-Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color buttonColor, SDL_Color borderColor, int borderWidth, const char* text, void cfun()) : ObjectRender(win,2) {
-	callback = *cfun;
+Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Color buttonColor, SDL_Color borderColor, int borderWidth, const char* text, std::function<void()> cfun) : ObjectRender(win,2) {
+	callback = cfun;
 	LTexture* texture = new LTexture(window->renderer);
 	//LTexture Clicked(window->renderer);
 	xPos = xpos;

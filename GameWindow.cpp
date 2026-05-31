@@ -1,7 +1,6 @@
-#pragma once
 #include <iostream>
 #include <string>
-#include <algorithm> // po chij ?
+#include <algorithm>
 
 #include "GameWindow.h"
 #include "Objects/ObjectRender.h"
@@ -104,14 +103,14 @@ void GameWindow::RemoveContainerContents(ContainerEntry* entry) {
 	removeFrom(warstwa2, entry);  // sam container
 	RemoveContainerEntry(entry);  // z ContainterList
 }
-void GameWindow::AddContainerEntry(GameWindow& w) {
-	if (w.ContainterList.size() < 5) {
-		new ContainerEntry(w);
+void GameWindow::AddContainerEntry() {
+	if (ContainterList.size() < 5) {
+		new ContainerEntry(*this);
 	}
 }
-void GameWindow::DeleteContainerEntry(GameWindow& w) {
-	if (!w.ContainterList.empty()) {
-		delete w.ContainterList.back();
+void GameWindow::DeleteContainerEntry() {
+	if (!ContainterList.empty() && ContainterList.size() > 1) {
+		delete ContainterList.back();
 	}
 }
 
@@ -192,19 +191,17 @@ void GameWindow::eventLoop() {
 				maus.clicked = false;
 				maus.button = event.button.button;
 			}
-
-
-
-
-		for (auto& obj : warstwa0) {
-			obj->handleEvent(event);
-		}
-		for (auto& obj : warstwa1) {
-			obj->handleEvent(event);
-		}
-		for (auto& obj : warstwa2) {
-			obj->handleEvent(event);
-		}
+		else
+				if (event.type == SDL_EVENT_MOUSE_WHEEL) {
+					if (CheckArea(ViewScale.width, ViewScale.height, 0, 0, maus.xposition, maus.yposition)) {
+						//ViewScale.skalaX += event.wheel.y * 1;
+						ViewScale.skalaX *= (1.0f + event.wheel.y * 0.1f);
+						ViewScale.skalaX = std::clamp(ViewScale.skalaX + event.wheel.y, 1.0f, 50.0f);
+					}
+			}
+		for (int i = 0; i < warstwa0.size(); i++) warstwa0.at(i)->handleEvent(event);
+		for (int i = 0; i < warstwa1.size(); i++) warstwa1.at(i)->handleEvent(event);
+		for (int i = 0; i < warstwa2.size(); i++) warstwa2.at(i)->handleEvent(event);
 	}
 }
 

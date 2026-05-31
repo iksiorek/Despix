@@ -38,61 +38,66 @@ void axis::rysuj() {
         TextureList.at(0)->ClearTexture();
         TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, sizeHeight,
             SDL_Color(0, 0, 0, 255), cx - PixelSize / 2, 0);
-        for (int i = step; i < cy + 5; i += step) {
+        if (scaleDiagram > 1) {
+            for (int i = step; i < cy + 5; i += step) {
+                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
+                    SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
+                    cy + i - PixelSize / 2.0f);
+                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
+                    SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
+                    cy - i - PixelSize / 2.0f);
+            }
             TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-                SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
-                cy + i - PixelSize / 2.0f);
-            TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-                SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
-                cy - i - PixelSize / 2.0f);
+                SDL_Color(0, 128, 0, 255), cx - PixelSize * 1.5f,
+                cy - PixelSize / 2.0f);
         }
-        TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-            SDL_Color(0, 128, 0, 255), cx - PixelSize * 1.5f,
-            cy - PixelSize / 2.0f);
         // --- Os X ---
         TextureList.at(1)->ClearTexture();
         TextureList.at(1)->CreateFillRectangleToTexture(sizeWidth, PixelSize,
             SDL_Color(0, 0, 0, 255), 0, cy - PixelSize / 2.0f);
-        for (int i = step; i < cx + 5; i += step) {
+        if (scaleDiagram > 1) {
+            for (int i = step; i < cx + 5; i += step) {
+                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
+                    SDL_Color(0, 0, 0, 255), cx + i - PixelSize / 2.0f,
+                    cy - PixelSize * 1.5f);
+                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
+                    SDL_Color(0, 0, 0, 255), cx - i - PixelSize / 2.0f,
+                    cy - PixelSize * 1.5f);
+            }
             TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-                SDL_Color(0, 0, 0, 255), cx + i - PixelSize / 2.0f,
-                cy - PixelSize * 1.5f);
-            TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-                SDL_Color(0, 0, 0, 255), cx - i - PixelSize / 2.0f,
+                SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f,
                 cy - PixelSize * 1.5f);
         }
-        TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-            SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f,
-            cy - PixelSize * 1.5f);
         // --- Etykiety  ---
         for (auto& l : labels) { 
             l.tex->destroy(); delete l.tex; 
         }
         labels.clear();
-
-        for (int i = step; i < cx + 5; i += step) {
-            int val = i / step;
-            // X  prawo
-            LTexture* t = new LTexture(window->renderer);
-            t->CreateTextTexture(std::to_string(val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", {0,0,0,255});
-            labels.push_back({ t, cx + i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
-            // X  lewo
-            t = new LTexture(window->renderer);
-            t->CreateTextTexture(std::to_string(-val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
-            labels.push_back({ t, cx - i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
-        }
-        for (int i = step; i < cy + 5; i += step) {
-            int val = i / step;
-            // Y dół (screen +Y = math -Y)
-            LTexture* t = new LTexture(window->renderer);
-            t->CreateTextTexture(std::to_string(-val).c_str() , 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
-            labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
-                cy + i - t->getHeight() / 2.0f });
-            // Y  góra
-            t = new LTexture(window->renderer);
-            t->CreateTextTexture(std::to_string(val).c_str() , 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
-            labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
-                cy - i - t->getHeight() / 2.0f });
+        if (scaleDiagram > 1) {
+            for (int i = step; i < cx + 5; i += step) {
+                int val = i / step;
+                // X  prawo
+                LTexture* t = new LTexture(window->renderer);
+                t->CreateTextTexture(std::to_string(val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+                labels.push_back({ t, cx + i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
+                // X  lewo
+                t = new LTexture(window->renderer);
+                t->CreateTextTexture(std::to_string(-val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+                labels.push_back({ t, cx - i - t->getWidth() / 2.0f, cy + PixelSize * 2.0f });
+            }
+            for (int i = step; i < cy + 5; i += step) {
+                int val = i / step;
+                // Y dół (screen +Y = math -Y)
+                LTexture* t = new LTexture(window->renderer);
+                t->CreateTextTexture(std::to_string(-val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+                labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
+                    cy + i - t->getHeight() / 2.0f });
+                // Y  góra
+                t = new LTexture(window->renderer);
+                t->CreateTextTexture(std::to_string(val).c_str(), 2 * PixelSize, "assets/fonts/minecraftia.ttf", { 0,0,0,255 });
+                labels.push_back({ t, cx - PixelSize * 2.0f - t->getWidth(),
+                    cy - i - t->getHeight() / 2.0f });
+            }
         }
         changed = false;
     }
