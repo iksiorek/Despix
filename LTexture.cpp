@@ -33,7 +33,7 @@ void LTexture::ClearTexture() {
 }
 
 
-//tworze pustą teksturę o konkrektnych wymiarach i przelaczam na nia render wsm to chyba dam na inicjalizatora potem
+//tworze pustą teksturę o danych wymiarach i przelaczam na nia render wsm to chyba dam na inicjalizatora potem
 void LTexture::CreateTexture(int w,int h) {
         mWidth = w;
         mHeight = h;
@@ -63,7 +63,6 @@ void LTexture::CreateFillRectangleToTexture(int w, int h,SDL_Color kolor,float x
     SDL_SetRenderTarget(gRenderer, nullptr);
 }
 
-// lepiej pozycjonowac tekst ?
 // textalign: 0 -> center; 1 -> left 2 -> right; default -> center
 int LTexture::SetTexttoTexture(const char *text, int size,int textalign,const char* fontpath, SDL_Color c) {
     SDL_SetRenderTarget(gRenderer, mTexture);

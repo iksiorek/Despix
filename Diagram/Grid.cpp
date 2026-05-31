@@ -2,7 +2,6 @@
 #include "../GameWindow.h"
 #include "Grid.h"
 
-// ZMIENIC SIZEWIDTH I SIZEHEIGHT
 Grid::Grid(GameWindow& w) : DiagramTemplate(w,0) {
 	sizeWidth = window->GetViewPortWidth();
 	sizeHeight = window->GetViewPortHeight();
@@ -54,10 +53,4 @@ void Grid::rysuj() {
 }
 
 Grid::~Grid() {
-	/*
-	for (auto& obj : TextureList) {
-		obj->destroy();
-		delete obj;
-	}
-	*/
 }

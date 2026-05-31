@@ -65,10 +65,4 @@ TextInputField::TextInputField(GameWindow& win, float w, float h, float xpos, fl
 	TextureList.push_back(texture);
 }
 TextInputField::~TextInputField() {
-	/*
-	for (auto& obj : TextureList) {
-		obj->destroy();
-		delete obj;
-	}
-	*/
 }

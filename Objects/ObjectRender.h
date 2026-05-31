@@ -1,5 +1,4 @@
 #pragma once
-//nienawidze cpp co za czlowiek wyprodukowa� ten sposob includowania to powinno byc dawno zniszczone a nie dopiero w wersji cpp20
 #include <vector>
 #include <SDL3/SDL.h>
 #include "../LTexture.h"

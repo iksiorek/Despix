@@ -107,7 +107,7 @@ public:
 	float GetXscale() { return ViewScale.skalaX; }
 	float GetYscale() { return ViewScale.skalaY; }
 	int GetPixelSize() { return ViewScale.Pixelsize; }
-	void SetXscale(float x) { // kiedys zabezpieczyc przed "wartosciami ujemnymi"
+	void SetXscale(float x) { // kiedys zabezpieczyc przed "wartosciami ujemnymi" edit: zabezpieczone
 		ViewScale.skalaX = x;
 	}
 	void SetYscale(float y) {
@@ -116,7 +116,7 @@ public:
 	void SetPixelSize(int px) {
 		ViewScale.Pixelsize = px;
 	}
-	// 3 warstwy 0- tlo 1- wykresy elementy majace byc przykryte(i tak overkill przy tym ze rozmiar maja miec mniejszy) 2 - wszystko inne przyciski itp
+	// 3 warstwy 0- tlo 1- wykresy elementy majace byc przykryte 2 - wszystko inne przyciski itp
 	void AddtoList(ObjectRender* obiekt, int warstwa = 0) {
 		switch (warstwa)
 		{

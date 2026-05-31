@@ -59,7 +59,7 @@ void GameWindow::RemoveFromList(ObjectRender* obiekt) {
 
 int GameWindow::InitWindow()
 {
-	if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie zjebalo
+	if (!SDL_Init(SDL_INIT_VIDEO)) { // jesli jakims cudem cos by sie z
 		SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
@@ -105,7 +105,7 @@ void GameWindow::RemoveContainerContents(ContainerEntry* entry) {
 	RemoveContainerEntry(entry);  // z ContainterList
 }
 void GameWindow::AddContainerEntry() {
-	if (ContainterList.size() < 5) {
+	if (ContainterList.size() < 3) {
 		new ContainerEntry(*this);
 	}
 }
@@ -124,7 +124,7 @@ GameWindow::~GameWindow() {
 	warstwa2.clear();
 	ContainterList.clear();
 
-	// Pass 1: zbierz owned wskaźniki — czytamy isOwned na ŻYWYCH obiektach
+	// Pass 1: zbierz owned wskaźniki 
 	std::vector<ObjectRender*> skipOwned;
 	for (auto* obj : kopia0) if (obj->IsOwned()) skipOwned.push_back(obj);
 	for (auto* obj : kopia1) if (obj->IsOwned()) skipOwned.push_back(obj);
@@ -227,7 +227,7 @@ void GameWindow::update() {
 		entry->graf->ClearUnusedParams(wykryteZmienne);
 		auto& mapaParametrow = entry->graf->GetFunctionVariablesList();
 
-		// 3. AKTUALIZACJA I USUWANIE (Najpierw czy�cimy to co jest)
+		// 3. AKTUALIZACJA I USUWANIE 
 		for (auto it = entry->variableInputs.begin(); it != entry->variableInputs.end(); ) {
 			std::string nazwaZmiennej = (*it)->getAssignedVariable();
 
@@ -235,9 +235,9 @@ void GameWindow::update() {
 				std::string tekst = (*it)->GetText();
 				if (!tekst.empty() && tekst != "-" && tekst != ".") {
 					double nowaWartosc = atof(tekst.c_str());
-					// 2. Pobierz aktualną wartość z mapy (jeśli istnieje)
+					// 2. Pobierz aktualną wartość z mapy 
 					double staraWartosc = entry->graf->GetParameterValue(nazwaZmiennej);
-					// 3. Aktualizuj tylko wtedy, gdy wartość jest inna!
+					// 3. Aktualizuj tylko wtedy, gdy wartość jest inna.
 					if (nowaWartosc != staraWartosc) {
     					entry->graf->UpdateParameter(nazwaZmiennej, nowaWartosc);
     					SDL_Log("Wykryto zmianę wartości, aktualizuję...");

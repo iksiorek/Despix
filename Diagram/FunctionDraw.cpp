@@ -28,12 +28,7 @@ void FunctionDraw::SetStringFunction(std::string st) {
 }
 
 void FunctionDraw::rysuj() {
-	//FunctionString = "x^2";
-	/*
-	if (FunctionString != OldFunctionString ) { // dodac przy inseterach
-		changed = true;
-	} // chyba na to mialem kiedys inny pomysl ? wtf ?
-	*/
+
 	PixelSize = window->GetPixelSize();
 	scaleDiagram = window->GetXscale();
 
@@ -49,7 +44,7 @@ void FunctionDraw::rysuj() {
 			FunctionTypePointer = nullptr;
 		}
 		SDL_Log("Zmieniono tekst funkcji");
-		// dodac przetwarzanie freaky niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
+		// dodac przetwarzanie nieskonczonych/niepoprawnych wartosci. prawie dziala ale wciaz niepoprawnie trzeba bedzie sprawdzac po porstu funkcje oblicz rpn
 		FunctionTypePointer = new FunCpption(FunctionString, ParamList); // tu sie wywala. problem z obslug� dzikich znakow jak "@" czy "!"
 		std::vector<float> pointsX;
 		std::vector<float> pointsY;
@@ -149,10 +144,4 @@ void FunctionDraw::UpdateParameter(std::string name, double value) {
 FunctionDraw::~FunctionDraw()
 {
 	delete FunctionTypePointer;
-	/*
-	for (auto& obj : TextureList) {
-		obj->destroy();
-		delete obj;
-	}
-	*/
 }

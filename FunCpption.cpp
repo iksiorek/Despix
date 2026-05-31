@@ -42,7 +42,6 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
             }
 
             if (!znalazlFunkcje) {
-                // ... reszta Twojego kodu dla zmiennej
                 std::string zm(1, c);
                 TokenList.push_back({ TypTokenu::ZMIENNA, 0, zm, OperatorDzialania::BRAK });
                 if (paramentry.find(zm) == paramentry.end()) {
@@ -67,7 +66,7 @@ std::vector<FunCpption::Token> FunCpption::tokenizer(std::string function) {
         else if (c == ')') {
             TokenList.push_back({ TypTokenu::OPERATOR, 0, "", OperatorDzialania::NAWIAS_P });
         }
-        // nieznany znak � ignoruj (zabezpieczenie przed @!$ itp). ps. Dzial faktycznie
+        // nieznany znak  ignoruj (zabezpieczenie przed @!$ itp). ps. Dzial faktycznie
     }
     // zabezpieczneie przed pusta lista
     if (TokenList.empty()) {
@@ -209,12 +208,12 @@ double FunCpption::obliczRPN() {
                 else if (t.nazwa == "tg")  stos.push_back(tan(a));
                 else if (t.nazwa == "ctg") stos.push_back(1.0 / tan(a));
                 else if (t.nazwa == "pi")  stos.push_back(3.14159265358979);
-                else stos.push_back(a);  // nieznana funkcja � zwr�� argument
+                else stos.push_back(a);  // nieznana funkcja
             }
         }
     }
 
-    if (stos.empty()) return 0.0;  // zabezpieczenie!.
+    if (stos.empty()) return 0.0; 
     return stos.back();
 }
 
@@ -243,7 +242,7 @@ void FunCpption::TokenPrintList() {
 }
 
 FunCpption::FunCpption(std::string InputFunction, std::unordered_map<std::string, double>& zewnetrzneParametry): paramentry(zewnetrzneParametry) {
-    // zabezpieczenie przed pustym lub niepoprawnym inputem zabezpieczenie zabezpieczen doslownie
+    // zabezpieczenie przed pustym lub niepoprawnym inputem 
     if (InputFunction.empty() ||
         InputFunction.find_first_not_of(" ") == std::string::npos) {
         StringFunction = "0";
@@ -257,12 +256,10 @@ FunCpption::FunCpption(std::string InputFunction, std::unordered_map<std::string
 }
 
 
-//zwraca nowa tablice z aktualnymi zmiennymi ?
 std::vector<std::string> FunCpption::GetFoundVariables() {
     std::vector<std::string> found;
     for (auto& t : PTokenList) {
         if (t.typ == TypTokenu::ZMIENNA) {
-            // Sprawdzamy, czy ju� nie dodali�my tej zmiennej do listy (�eby nie by�o duplikat�w)
             bool juzJest = false;
             for(auto& v : found) if(v == t.nazwa) juzJest = true;
             

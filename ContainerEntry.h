@@ -12,8 +12,7 @@ class ViewBlock;
 class ContainerEntry : public ObjectRender
 {
 private:
-	// czy potrzebuje tlo jako private ? Nie wiem
-	int border = 0; //hehe mam bordera (:
+	int border = 0; 
 	float gap = 100;
 	int offsetValue = 70;
 	float xoffset = 0;
@@ -25,13 +24,13 @@ public:
 	//Button* PrzyciskG = nullptr;
 	//Button* PrzyciskD = nullptr;
 	TextInputField* InputFunction = nullptr;
-	std::vector<TextInputField*> variableInputs; // Ta jedna lista do wszystkiego
+	std::vector<TextInputField*> variableInputs; 
 	std::vector<std::string> variableNames;
 	std::vector< TextInputField*> RGBcolors;
 	std::vector<ViewBlock*> TextBlockVariables;
 	ViewBlock* ColorFunctionBlock = nullptr;
 	
-	ViewBlock* tlo = nullptr; // wali gdzies w tej okolicy errora ?
+	ViewBlock* tlo = nullptr; 
 	void SetOffset();
 	void SubTractOffset();
 	void AddOffset();

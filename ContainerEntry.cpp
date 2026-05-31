@@ -21,7 +21,7 @@ ContainerEntry::ContainerEntry(GameWindow& w) : ObjectRender(w, 2){
 	sizeHeight = 100;
 	border = 5;
 	xPos =0;
-	yPos=500;
+	yPos=465;
 	if(w.GetContainerListLength() != 0){
 		yPos = yPos+sizeHeight*w.GetContainerListLength();
 	} 
@@ -30,16 +30,17 @@ ContainerEntry::ContainerEntry(GameWindow& w) : ObjectRender(w, 2){
 	tlo->addFillRectangle(sizeWidth - 2*border, sizeHeight - 2*border, border, border, SDL_Color(50, 50, 50, 0));
 	graf = new FunctionDraw(w);
 	graf->isOwned = true;
-	InputFunction = new TextInputField(w, 300, 80, 800, yPos, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), 5);
+	InputFunction = new TextInputField(w, 300, 60, 800, yPos+20, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), 5);
 	InputFunction->isOwned = true;
 	ColorFunctionBlock = new ViewBlock(w);
 	ColorFunctionBlock->isOwned = true;
 	ColorFunctionBlock->CreateFillRectangle(100,50, SDL_Color(0, 0, 0),50,yPos+25);
 	ColorFunctionBlock->addFillRectangle(ColorFunctionBlock->GetWidth() - 2 * border, ColorFunctionBlock->GetHeight() - 2 * border, border, border, SDL_Color(255, 255, 0));
-
+    std::string rgbstrings[3] = {"R:","G:","B:"};
 	for(int i=0;i<3;i++){
-		RGBcolors.push_back(new TextInputField(w, 60, 50, 200+gap*i, yPos, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), border));
+		RGBcolors.push_back(new TextInputField(w, 60, 50, 200+gap*i, yPos+25, SDL_Color(255, 255, 255, 255), SDL_Color(0, 0, 0, 255), border));
 		RGBcolors.back()->isOwned = true;
+        DodajTekst(rgbstrings[i], 20, 200 + gap * i - 25, yPos + 35, {255,255,255,255});
 	}
 	w.AddContainerEntry(this);
 }
@@ -69,14 +70,13 @@ void ContainerEntry::SubTractOffset() {
     }
 }
 void ContainerEntry::dodajDynamicznePole(std::string nazwa, double wartosc) {
-    // Obliczamy pozycję: yPos to góra kontenera, dodajemy margines
     //int xoffset = variableInputs.size() * (50 + 30);
     if (static_cast<int>(VariablePosition) % (offsetValue*3) == 0 || VariablePosition == 0) {
         yoffset = ((VariablePosition/3)/1.5);
         xoffset = 0;
     }
     SDL_Log("Stworzono NOWE pole");
-    DodajTekst(nazwa, 20, 550 + xoffset-25, yPos + 12 + yoffset); // gumno nie dziala >:( edit: gumno dziala :)
+    DodajTekst(nazwa, 20, 550 + xoffset-25, yPos + 12 + yoffset); 
 
 	TextInputField* nowe = new TextInputField(*window, 40, 40, 550 + xoffset, yPos + 7 + yoffset,
 		SDL_Color{ 255,255,255,255 }, SDL_Color{ 0,0,0,255 }, border);

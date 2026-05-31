@@ -13,8 +13,8 @@ public:
     //Cleans up texture variables
     ~LTexture();
 
-    LTexture(const LTexture&) = delete;             // konstruktor kopiuj�cy � zabroniony
-    LTexture& operator=(const LTexture&) = delete;  // operator przypisania � zabroniony
+    LTexture(const LTexture&) = delete;             // konstruktor kopiu 
+    LTexture& operator=(const LTexture&) = delete;  // operator przypisania
     void ClearTexture();
 
 
@@ -23,7 +23,6 @@ public:
 
     void SetButtonText(const char* txt);
     void CreateTexture(int w, int h);
-    //to sa potrzebne wszystkie funkcje by zrobic  kazdy element xD.
     void SetTexttoTexturePosition(std::string text, int sizetext, float xpos, float ypos, SDL_Color kolor = { 0,0,0,255 }, const char* fontpath = "assets/fonts/minecraftia.ttf");
     void CreateTextTexture(const char* text, int size, const char* fontpath = "assets/fonts/minecraftia.ttf", SDL_Color c = { 0,0,0,255 });
     void SetRender(SDL_Renderer* r);

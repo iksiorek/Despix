@@ -11,7 +11,7 @@ private:
 	std::string TextValue = "";
 	std::string assignedVariable = ""; // Nazwa zmiennej, np. "a" nazwa pola bardziej
 public:
-	bool wantsKeyboard() override { return true; } // poprawic implementacje przejmowania klawiatury
+	bool wantsKeyboard() override { return true; } // TO DO:poprawic implementacje przejmowania klawiatury, nigdy nie uzyte trudno
 	void setAssignedVariable(std::string var) { assignedVariable = var; }
 	std::string getAssignedVariable() { return assignedVariable; }
 	std::string GetText() {

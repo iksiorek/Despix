@@ -60,10 +60,4 @@ void ViewBlock::handleEvent(SDL_Event& ev){
 }
 ViewBlock::~ViewBlock()
 {
-	/*
-	for (auto& obj : TextureList) {
-		obj->destroy();
-		delete obj;
-	}
-	*/
 }

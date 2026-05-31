@@ -40,7 +40,6 @@ public:
 	int GetscaleDiagram() {
 		return scaleDiagram;
 	}
-	// przesuwanie calego wykresu przyda sie Bardzo. Do event Listener.
 private:
 
 };

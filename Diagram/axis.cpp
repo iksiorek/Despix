@@ -34,48 +34,29 @@ void axis::rysuj() {
         float cx = sizeWidth / 2.0f + window->GetPanX();
         float cy = sizeHeight / 2.0f + window->GetPanY();
         int step = scaleDiagram * PixelSize;
-        // --- Os Y ---
+        //Os Y
         TextureList.at(0)->ClearTexture();
         TextureList.at(0)->CreateFillRectangleToTexture(PixelSize, sizeHeight,
             SDL_Color(0, 0, 0, 255), cx - PixelSize / 2, 0);
         if (scaleDiagram > 1) {
             for (int i = step; i < cy + 5; i += step) {
-                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-                    SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
-                    cy + i - PixelSize / 2.0f);
-                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-                    SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f,
-                    cy - i - PixelSize / 2.0f);
+                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f, cy + i - PixelSize / 2.0f);
+                TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 0, 0, 255), cx - PixelSize * 1.5f, cy - i - PixelSize / 2.0f);
             }
-            TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize,
-                SDL_Color(0, 128, 0, 255), cx - PixelSize * 1.5f,
-                cy - PixelSize / 2.0f);
+            TextureList.at(0)->CreateFillRectangleToTexture(PixelSize * 3, PixelSize, SDL_Color(0, 128, 0, 255), cx - PixelSize * 1.5f, cy - PixelSize / 2.0f);
         }
-        // --- Os X ---
+        //Os X
         TextureList.at(1)->ClearTexture();
-        TextureList.at(1)->CreateFillRectangleToTexture(sizeWidth, PixelSize,
-            SDL_Color(0, 0, 0, 255), 0, cy - PixelSize / 2.0f);
+        TextureList.at(1)->CreateFillRectangleToTexture(sizeWidth, PixelSize, SDL_Color(0, 0, 0, 255), 0, cy - PixelSize / 2.0f);
         if (scaleDiagram > 1) {
             for (int i = step; i < cx + 5; i += step) {
-                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-                    SDL_Color(0, 0, 0, 255), cx + i - PixelSize / 2.0f,
-                    cy - PixelSize * 1.5f);
-                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-                    SDL_Color(0, 0, 0, 255), cx - i - PixelSize / 2.0f,
-                    cy - PixelSize * 1.5f);
+                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), cx + i - PixelSize / 2.0f, cy - PixelSize * 1.5f);
+                TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 0, 0, 255), cx - i - PixelSize / 2.0f, cy - PixelSize * 1.5f);
             }
-            TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3,
-                SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f,
-                cy - PixelSize * 1.5f);
+            TextureList.at(1)->CreateFillRectangleToTexture(PixelSize, PixelSize * 3, SDL_Color(0, 128, 0, 255), cx - PixelSize / 2.0f, cy - PixelSize * 1.5f);
         }
 
-        auto inBounds = [&](float x, float y, LTexture* t) {
-            return x >= 0 && y >= 0 &&
-                x + t->getWidth() <= sizeWidth &&
-                y + t->getHeight() <= sizeHeight;
-            };
-
-        // --- Etykiety  ---
+        //Etykiety
         for (auto& l : labels) { 
             l.tex->destroy(); delete l.tex; 
         }

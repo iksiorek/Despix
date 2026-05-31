@@ -54,10 +54,10 @@ Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Co
 	texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 	//SDL_Log("Border narysowany");
 	texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), buttonColor, 0 + borderWidth, 0 + borderWidth);
-	texture->SetTexttoTexture(text, 40, 0);
+	texture->SetTexttoTexture(text, 20, 0);
 	//SDL_Log("Fill narysowany");
 	//SDL_Log("isLoaded: %d", Idle.isLoaded());
-	TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedzie�� nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) ja nawet kopiuijacego nie mialem xD
+	TextureList.push_back(texture); // sluzy do referencyjnego kopiowania czyli przenoszenia :) warto wiedziec nawet o tym nie iwedizalem ze musi miec wlasny kostruktor przenoszacy :) edit:po porstu trzymie wskaznik do danego elementu
 	//SDL_Log("TextureList size: %d", (int)TextureList.size());
 	texture = nullptr;
 	texture = new LTexture(window->renderer);
@@ -65,15 +65,9 @@ Button::Button(GameWindow& win, float w, float h, float xpos, float ypos, SDL_Co
 	texture->CreateFillRectangleToTexture(sizeWidth, sizeHeight, borderColor, 0, 0);
 	SDL_Color ciemnuch = { buttonColor.r >> 1,buttonColor.g >> 1,buttonColor.b >> 1 };
 	texture->CreateFillRectangleToTexture(sizeWidth - (borderWidth * 2), sizeHeight - (borderWidth * 2), ciemnuch, 0 + borderWidth, 0 + borderWidth);
-	texture->SetTexttoTexture(text, 40, 0);
+	texture->SetTexttoTexture(text, 20, 0);
 	TextureList.push_back(texture);
 }
 
 Button::~Button() {
-/*
-for (auto& obj : TextureList) {
-	obj->destroy();
-	//delete obj;
-}
-*/
 }
