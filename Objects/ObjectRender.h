@@ -18,8 +18,12 @@ protected:
 	float sizeHeight = 0;
 	int TargetTexture = 0;
 public:
+	bool isOwned = false;
 	void SetObjectName(std::string Name) {
 		ObjectName = Name;
+	}
+	bool IsOwned() const {
+		return isOwned;
 	}
 	std::string GetObjectName() const{
 		return ObjectName;

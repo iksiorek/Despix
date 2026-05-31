@@ -110,24 +110,37 @@ void GameWindow::AddContainerEntry(GameWindow& w) {
 	}
 }
 void GameWindow::DeleteContainerEntry(GameWindow& w) {
-	w.ContainterList.end();
+	if (!w.ContainterList.empty()) {
+		delete w.ContainterList.back();
+	}
 }
 
 GameWindow::~GameWindow() {
-	auto kopia0 = warstwa0;   // kopia wskaźników
+	auto kopia0 = warstwa0;
 	auto kopia1 = warstwa1;
 	auto kopia2 = warstwa2;
-
-	// UGA BUGA czyszczenie 
-	warstwa0.clear();  
+	warstwa0.clear();
 	warstwa1.clear();
 	warstwa2.clear();
 	ContainterList.clear();
 
-	for (auto* obj : kopia0) delete obj;  // potem warstwy
-	for (auto* obj : kopia1) delete obj;
-	for (auto* obj : kopia2) delete obj;
+	// Pass 1: zbierz owned wskaźniki — czytamy isOwned na ŻYWYCH obiektach
+	std::vector<ObjectRender*> skipOwned;
+	for (auto* obj : kopia0) if (obj->IsOwned()) skipOwned.push_back(obj);
+	for (auto* obj : kopia1) if (obj->IsOwned()) skipOwned.push_back(obj);
+	for (auto* obj : kopia2) if (obj->IsOwned()) skipOwned.push_back(obj);
+	// Pass 2: usuń tylko spoza ownedSet (porównanie VALUE wskaźnika, bez dereferencji)
 
+	for (auto* obj : kopia0) {
+		if (std::find(skipOwned.begin(), skipOwned.end(), obj) == skipOwned.end()) delete obj;
+	}
+	for (auto* obj : kopia1) {
+		if (std::find(skipOwned.begin(), skipOwned.end(), obj) == skipOwned.end()) delete obj;
+	}
+	for (auto* obj : kopia2) {
+		if (std::find(skipOwned.begin(), skipOwned.end(), obj) == skipOwned.end()) delete obj;
+	}
+		
 	TTF_Quit();
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
@@ -171,29 +184,7 @@ void GameWindow::eventLoop() {
 				maus.clicked_x = maus.xposition;
 				maus.clicked_y = maus.yposition;
 				maus.button = event.button.button;
-				/*
-				bool hitAnyInputField = false;
-				for (auto* obj : warstwa2) {
-					// Sprawdzamy czy klikni�to w pole tekstowe w tym kontenerze
-					if (CheckArea(obj->GetWidth(),obj->GetHeight(),obj->GetXPos(),obj->GetYPos(),GetMouseX(),GetMouseY()) {
 
-						// Je�li to inne pole ni� poprzednio, po prostu zmieniamy focus wewn�trznie
-						// NIE wo�amy StopTextInput, bo i tak zaraz b�dziemy pisa�
-						this->SetActiveField(entry->InputFunction);
-
-						hitAnyInputField = true;
-						SDL_StartTextInput(this->window); // Upewniamy si�, �e dzia�a
-						break;
-					}
-				}
-
-				// TYLKO je�li NIE trafili�my w �adne pole, gasimy klawiatur�
-				if (!hitAnyInputField) {
-					this->ClearFocus();
-					SDL_StopTextInput(this->window);
-					SDL_Log("Klikni�to w t�o - zamykam wpisywanie");
-				}
-				*/
 			}
 		else
 			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
@@ -272,6 +263,7 @@ void GameWindow::update() {
 			entry->ColorFunctionBlock->addFillRectangle(entry->ColorFunctionBlock->GetWidth() - 2 * entry->GetBorder(),entry->ColorFunctionBlock->GetHeight() - 2 * entry->GetBorder(),entry->GetBorder(), entry->GetBorder(), entry->graf->GetColor());
 		}
 	}
+
 	for (auto& obj : warstwa2) {
 		if (obj->GetObjectName() == "PixelSize") {
 			TextInputField* field = dynamic_cast<TextInputField*>(obj); // zapomnialem o rzutowaniu gdzie ma sens
